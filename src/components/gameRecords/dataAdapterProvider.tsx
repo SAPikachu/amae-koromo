@@ -116,6 +116,12 @@ export class DataAdapter implements IDataAdapter {
       return loadingPlaceholder;
     }
     if (this._provider.isItemLoaded(index)) {
+      // Listings grow their estimated row count even when the next page
+      // finishes before the table requests any of its rows.
+      if (!this._triggeredRequest) {
+        const preload = this._provider.preloadAfter(index);
+        if (preload) this._installHook(preload);
+      }
       return this._provider.getItem(index) as GameRecord;
     }
     if (!this._triggeredRequest) {

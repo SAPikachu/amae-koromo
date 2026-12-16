@@ -137,7 +137,7 @@ class DataProviderImpl<TMetadata extends Metadata, TRecord extends { uuid: strin
     }
     return mappedIndex < this._data.length;
   }
-  getItem(index: number, skipPreload = false): TRecord | Promise<TRecord | null> {
+  getItem(index: number): TRecord | Promise<TRecord | null> {
     const mappedIndex = this._mapItemIndex(index);
     if (mappedIndex === null) {
       return this.getCount()
@@ -146,7 +146,7 @@ class DataProviderImpl<TMetadata extends Metadata, TRecord extends { uuid: strin
           if (index > count - 1 || newMappedIndex === null) {
             return null;
           }
-          return this.getItem(index, skipPreload);
+          return this.getItem(index);
         })
         .catch(() => null);
     }
@@ -154,25 +154,21 @@ class DataProviderImpl<TMetadata extends Metadata, TRecord extends { uuid: strin
       const curLength = this._data.length;
       return this._loadNextChunk().then(() => {
         if (this._data.length > curLength) {
-          return this.getItem(index, skipPreload);
+          return this.getItem(index);
         }
         return null;
       });
     }
-    if (!skipPreload && !this._filteredIndices) {
-      this.preload(index + this._loader.getEstimatedChunkSize() / 2);
-    }
     return this._data[mappedIndex];
   }
-  preload(index: number) {
-    const count = this.getCountMaybeSync();
-    if (count instanceof Promise) {
+  preloadAfter(index: number) {
+    if (this._filteredIndices) {
       return;
     }
-    if (index >= count) {
-      return;
+    const target = index + this._loader.getEstimatedChunkSize() / 2;
+    if (target >= this._data.length && target < this.getEstimatedCountSync()) {
+      return this._loadNextChunk();
     }
-    this.getItem(index, true);
   }
   _mapItemIndex(requestedIndex: number): number | null {
     const count = this.getCountMaybeSync();
