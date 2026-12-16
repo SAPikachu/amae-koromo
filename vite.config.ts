@@ -1,8 +1,22 @@
 import { createHash } from "node:crypto";
-import { build, defineConfig, loadEnv, type Plugin } from "vite";
+import { build, defineConfig, loadEnv, type Plugin, type Rolldown } from "vite";
 import react from "@vitejs/plugin-react";
 import { init, parse } from "es-module-lexer";
 import MagicString from "magic-string";
+
+// Keep Fontsource's local subsets and unicode ranges, without shipping a second font format.
+function robotoWoff2(): Plugin {
+  return {
+    name: "roboto-woff2",
+    enforce: "pre",
+    transform(code, id) {
+      if (!id.includes("/@fontsource/roboto/") || !id.endsWith(".css")) return;
+      const css = new MagicString(code);
+      css.replace(/,\s*url\([^)]+\.woff\)\s*format\(['"]woff['"]\)/g, "");
+      return { code: css.toString(), map: css.generateMap({ hires: true }) };
+    },
+  };
+}
 
 // Wrap emitted dynamic imports, including the ones generated for locale JSON.
 // Only the built chunk URL is known here. Keep the first import statically
@@ -30,6 +44,36 @@ function retryChunks(): Plugin {
   };
 }
 
+// Workbox installs in manifest order. Follow static imports from the homepage's
+// lazy entry points without pulling every other route into the first group.
+function precacheFiles(bundle: Rolldown.OutputBundle) {
+  function priority(name: string) {
+    const file = bundle[name];
+    if (name.endsWith(".css")) return 0;
+    if (file.type === "chunk") {
+      if (file.isEntry) return 1;
+      if (file.name === "bootstrap") return 2;
+      if (file.name === "routes" || file.facadeModuleId?.includes("/src/locales/")) return 3;
+      if (file.name === "datePicker") return 5;
+      if (file.name === "polyfill") return 7;
+    }
+    if (/\/roboto-latin-(400|500|700)-normal-/.test(name) || name.endsWith(".jpg")) return 4;
+    return name.endsWith(".woff2") ? 7 : 6;
+  }
+
+  const files = Object.keys(bundle).filter((name) => name.startsWith("static/") && !name.endsWith(".map"));
+  const pending = new Set(files);
+  const ordered: string[] = [];
+  function add(name: string) {
+    if (!pending.delete(name)) return;
+    const file = bundle[name];
+    ordered.push(name);
+    if (file.type === "chunk") file.imports.forEach(add);
+  }
+  files.sort((a, b) => priority(a) - priority(b)).forEach(add);
+  return ordered;
+}
+
 // Use the same set of hashed assets as the app, excluding source maps and
 // deployment metadata. Only the HTML shell needs a separate revision.
 function appShell(base: string): Plugin {
@@ -42,10 +86,10 @@ function appShell(base: string): Plugin {
       if (html.type !== "asset") throw new Error("Expected index.html");
       this.emitFile({ type: "asset", fileName: "404.html", source: html.source });
       const revision = createHash("sha256").update(html.source).digest("hex");
-      const manifest = Object.keys(bundle)
-        .filter((name) => name.startsWith("static/") && !name.endsWith(".map"))
-        .map((name) => ({ url: base + name, revision: null as string | null }));
-      manifest.push({ url: base + "index.html", revision });
+      const manifest = [
+        { url: base + "index.html", revision },
+        ...precacheFiles(bundle).map((name) => ({ url: base + name, revision: null })),
+      ];
       const result = await build({
         configFile: false,
         publicDir: false,
@@ -94,6 +138,7 @@ export default defineConfig(async ({ command, mode }) => {
     server: { port: Number(env.PORT || 3000), host: env.HOST, open: false },
     plugins: [
       react(),
+      robotoWoff2(),
       retryChunks(),
       appShell(base),
       production &&
@@ -117,6 +162,7 @@ export default defineConfig(async ({ command, mode }) => {
     build: {
       outDir: "build",
       assetsDir: "static",
+      assetsInlineLimit: (filePath: string) => (filePath.endsWith(".woff2") ? false : undefined),
       cssCodeSplit: false,
       sourcemap: true,
       reportCompressedSize: false,
@@ -125,6 +171,7 @@ export default defineConfig(async ({ command, mode }) => {
           codeSplitting: {
             includeDependenciesRecursively: false,
             groups: [
+              { name: "shared", test: /node_modules\//, minShareCount: 5 },
               { name: "react", test: /node_modules\/(react|react-dom|react-router|scheduler)\// },
               { name: "sentry", test: /node_modules\/@sentry\// },
             ],

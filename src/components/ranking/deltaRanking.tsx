@@ -18,7 +18,7 @@ import Typography from "@mui/material/Typography";
 import Link from "@mui/material/Link";
 import type { TypographyProps, GridProps } from "@mui/material";
 import { useState } from "react";
-import { CheckboxGroup } from "../form";
+import { CheckboxGroup } from "../form/checkboxGroup";
 
 function RankingTable({ rows = [] as DeltaRankingItem[] }) {
   return (

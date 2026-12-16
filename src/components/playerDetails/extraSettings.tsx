@@ -16,7 +16,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GameMode, getRankLabelByIndexRaw } from "../../data/types";
 import Conf from "../../utils/conf";
-import { CheckboxGroup } from "../form";
+import { CheckboxGroup } from "../form/checkboxGroup";
 import { generatePath } from "../gameRecords/routeUtils";
 import { Model, useModel } from "../gameRecords/model";
 

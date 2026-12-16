@@ -8,6 +8,27 @@ afterEach(() => {
 
 const scope = "https://example.org/";
 
+test("passes the full ordered manifest to Workbox even on browsers with native APIs", async () => {
+  const shell = { url: "/index.html", revision: null };
+  const font = { url: "/static/roboto-latin-400-normal-abc.woff2", revision: null };
+  const polyfill = { url: "/static/polyfill-ab_c-123.js", revision: null };
+  const worker = Object.assign(new EventTarget(), {
+    registration: { scope },
+    location: new URL(scope + "service-worker.js"),
+    __WB_MANIFEST: [shell, font, polyfill],
+    URLSearchParams,
+    Set,
+    fetch,
+  });
+  vi.stubGlobal("self", worker);
+  vi.stubGlobal("location", worker.location);
+  const { PrecacheController } = await import("workbox-precaching");
+  const addToCacheList = vi.spyOn(PrecacheController.prototype, "addToCacheList");
+  await import("../src/service-worker");
+  expect(addToCacheList).toHaveBeenCalledWith([shell, font, polyfill]);
+  addToCacheList.mockRestore();
+});
+
 test.each([
   ["static/js/main.449b46cf.js", true],
   ["static/index-old.js", false],

@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { ReactNode } from "react";
-import { DatePicker as MuiDatePicker } from "@mui/x-date-pickers/DatePicker";
+import { DatePicker as MuiDatePicker, type DatePickerProps } from "@mui/x-date-pickers/DatePicker";
 import { usePickerContext } from "@mui/x-date-pickers/hooks";
 import { useTranslation } from "react-i18next";
 
@@ -22,6 +22,7 @@ export function DatePicker({
   fullWidth = false,
   size = "medium",
   trigger,
+  ...openProps
 }: {
   date?: dayjs.ConfigType;
   onChange: (date: dayjs.Dayjs) => void;
@@ -31,10 +32,11 @@ export function DatePicker({
   fullWidth?: boolean;
   size?: "medium" | "small";
   trigger?: ReactNode;
-}) {
+} & Pick<DatePickerProps, "open" | "onOpen" | "onClose">) {
   const { t } = useTranslation("form");
   return (
     <MuiDatePicker
+      {...openProps}
       closeOnSelect
       label={trigger || t(label)}
       value={dayjs(date)}

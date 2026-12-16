@@ -10,7 +10,7 @@ import { formatPercent } from "../../utils/index";
 import { ModelModeProvider, ModelModeSelector, useModel } from "../modeModel";
 import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
-import { CheckboxGroup } from "../form";
+import { CheckboxGroup } from "../form/checkboxGroup";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Table from "@mui/material/Table";

@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 
-import { CheckboxGroup } from "../form";
+import { CheckboxGroup } from "../form/checkboxGroup";
 import { GameMode, modeLabelNonTranslated } from "../../data/types";
 import Conf from "../../utils/conf";
 import { useTranslation } from "react-i18next";
