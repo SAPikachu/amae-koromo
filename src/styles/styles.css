@@ -1,5 +1,3 @@
-@import "~react-virtualized/styles";
-
 body {
   font-family: "Roboto", "Microsoft YaHei", "Meiryo", sans-serif;
   overflow-x: hidden;
@@ -95,23 +93,23 @@ svg.recharts-surface {
 .recharts-tooltip-wrapper {
   z-index: 1;
 }
-.recharts-pie.selectable {
+.recharts-wrapper.selectable {
   transition: transform 0.3s;
   transform: scale(0.95);
   transform-origin: center;
 }
-.recharts-pie.selectable.with-active,
-.recharts-pie.selectable:hover {
+.recharts-wrapper.selectable.with-active,
+.recharts-wrapper.selectable:hover {
   transform: scale(1);
 }
 .recharts-pie-sector .recharts-sector.selectable {
   cursor: pointer;
   transition: opacity 0.3s;
 }
-.recharts-pie.with-active .recharts-pie-sector .recharts-sector {
+.recharts-wrapper.with-active .recharts-pie-sector .recharts-sector {
   opacity: 0.1;
 }
-.recharts-pie.with-active .recharts-pie-sector .recharts-sector.active {
+.recharts-wrapper.with-active .recharts-pie-sector .recharts-sector.active {
   opacity: 1;
 }
 .recharts-pie-sector .recharts-sector.selectable:hover {

@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc", "unicorn"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/jsx-key": "error",
+    "react/no-unknown-property": "error",
+    "eqeqeq": ["error", "smart"],
+    "no-eval": "error",
+    "no-labels": "error",
+    "no-var": "error",
+    "prefer-const": "warn",
+    "prefer-spread": "error",
+    "no-unused-expressions": "error"
+  }
+}

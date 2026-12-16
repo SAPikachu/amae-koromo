@@ -3,7 +3,8 @@ import { useModel } from "../gameRecords/model";
 import { ModeSelector } from "../gameRecords/modeSelector";
 import { GameMode } from "../../data/types";
 import { savePlayerPreference } from "../../utils/preference";
-import { Box, styled } from "@mui/material";
+import Box from "@mui/material/Box";
+import { styled } from "@mui/material/styles";
 import ExtraSettings from "./extraSettings";
 import DateRangeSetting from "./dateRangeSetting";
 import Conf from "../../utils/conf";
@@ -27,7 +28,7 @@ const SettingContainer = styled(Box)(({ theme }) => ({
 export default function PlayerDetailsSettings({ showLevel = false, availableModes = [] as GameMode[] }) {
   const [model, updateModel] = useModel();
   const setSelectedMode = useCallback(
-    (mode) => {
+    (mode: GameMode[]) => {
       if (mode.length && model.type === "player") {
         savePlayerPreference("modePreference", model.playerId, mode);
       }
@@ -40,8 +41,10 @@ export default function PlayerDetailsSettings({ showLevel = false, availableMode
   }
   return (
     <SettingContainer
-      mt={3}
-      sx={{ visibility: model.selectedModes.length >= 1 || Conf.availableModes.length <= 1 ? "visible" : "hidden" }}
+      sx={{
+        mt: 3,
+        visibility: model.selectedModes.length >= 1 || Conf.availableModes.length <= 1 ? "visible" : "hidden",
+      }}
     >
       <DateRangeSetting
         start={model.startDate || null}

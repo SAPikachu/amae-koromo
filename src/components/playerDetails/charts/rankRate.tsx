@@ -7,18 +7,7 @@ import { formatPercent } from "../../../utils/index";
 import Conf from "../../../utils/conf";
 import { useTranslation } from "react-i18next";
 
-const generateCells = (activeIndex: number) =>
-  Conf.rankColors.map((color, index) => (
-    <Cell fill={color} fillOpacity={activeIndex === index ? 1 : 1} key={`cell-${index}`} />
-  ));
-
-const CELLS = generateCells(-1);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const formatLabel = (x: any) => (x.rate > 0 ? x.label : null);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const createLabelLine = (props: any) =>
-  props.payload.payload.rate > 0 ? <Curve {...props} type="linear" className="recharts-pie-label-line" /> : null;
+const CELLS = Conf.rankColors.map((color) => <Cell fill={color} key={color} />);
 
 const RankRateChart = React.memo(function ({ metadata, aspect = 1 }: { metadata: PlayerMetadata; aspect?: number }) {
   const { i18n } = useTranslation();
@@ -29,20 +18,26 @@ const RankRateChart = React.memo(function ({ metadata, aspect = 1 }: { metadata:
   );
   const startAngle = ranks.filter((x) => x.rate > 0).length < 4 ? 45 : 0;
   return (
-    <ResponsiveContainer width="100%" aspect={aspect} height="auto">
+    <ResponsiveContainer width="100%" aspect={aspect}>
       <PieChart margin={{ left: 20, right: 20 }}>
         <Pie
           isAnimationActive={false}
           data={ranks}
-          label={formatLabel}
-          labelLine={createLabelLine as any} // eslint-disable-line @typescript-eslint/no-explicit-any
+          label={({ payload }) => (payload.rate > 0 ? payload.label : null)}
+          labelLine={({ payload, points, stroke }) =>
+            payload.rate > 0 ? (
+              <Curve points={points} stroke={stroke} fill="none" type="linear" className="recharts-pie-label-line" />
+            ) : (
+              <></>
+            )
+          }
           nameKey="label"
           dataKey="rate"
           startAngle={startAngle}
           endAngle={startAngle + 360}
         >
           {CELLS}
-          <LabelList dataKey="rate" formatter={formatPercent} position="inside" {...{ fill: "#fff" }} />
+          <LabelList dataKey="rate" formatter={formatPercent} position="inside" fill="#fff" stroke="#fff" />
         </Pie>
       </PieChart>
     </ResponsiveContainer>

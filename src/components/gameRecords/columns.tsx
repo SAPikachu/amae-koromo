@@ -1,13 +1,15 @@
 import React from "react";
-import { TableCellProps } from "react-virtualized";
-import { Column } from "react-virtualized/dist/es/Table";
+import { Column, ColumnProps, TableCellProps } from "react-virtualized";
 import dayjs from "dayjs";
 import { GameRecord, modeLabel } from "../../data/types";
 import { Player } from "./player";
 import Conf from "../../utils/conf";
 import { Trans } from "react-i18next";
 import i18n from "../../i18n";
-import { Box, Tooltip, TypographyProps, useTheme } from "@mui/material";
+import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
+import { useTheme } from "@mui/material/styles";
+import type { TypographyProps } from "@mui/material";
 
 const formatTime = (x: number) => (x ? dayjs.unix(x).format("HH:mm") : null);
 type ActivePlayerId = number | string | ((x: GameRecord) => number | string);
@@ -35,7 +37,7 @@ const Players = React.memo(
       };
     }
     return (
-      <Box display="grid" gridTemplateColumns={["1fr", null, "1fr 1fr"]}>
+      <Box sx={{ display: "grid", gridTemplateColumns: ["1fr", null, "1fr 1fr"] }}>
         {game.players.map((x) => (
           <Player
             key={x.accountId}
@@ -69,7 +71,7 @@ const cellFormatRank = ({ rowData, columnData }: TableCellProps) =>
   !rowData || rowData.loading || !columnData.activePlayerId ? (
     ""
   ) : (
-    <Box fontWeight="bold" color={GameRecord.getPlayerRankColor(rowData, columnData.activePlayerId)}>
+    <Box sx={{ fontWeight: "bold", color: GameRecord.getPlayerRankColor(rowData, columnData.activePlayerId) }}>
       {GameRecord.getPlayerRankLabel(rowData, columnData.activePlayerId)
         .slice(0, 1)
         .replace(/[0-9]/g, (s) => String.fromCodePoint(s.charCodeAt(0) + 0xfee0))}
@@ -80,10 +82,9 @@ const cellFormatGameMode = ({ cellData }: TableCellProps) => (cellData ? modeLab
 type TableColumnDefKey = {
   key?: string;
 };
-export type TableColumn = React.FunctionComponentElement<Column> | false | undefined | null;
+export type TableColumn = React.ReactElement<ColumnProps> | false | undefined | null;
 export type TableColumnDef = TableColumnDefKey & (() => TableColumn);
 
-// eslint-disable-next-line @typescript-eslint/ban-types
 export function makeColumn<T extends unknown[]>(builder: (...args: T) => TableColumn): (...args: T) => TableColumnDef {
   const key = Math.random().toString();
   const newBuilder = (...args: T) => {

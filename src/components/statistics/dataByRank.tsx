@@ -1,4 +1,4 @@
-import { forwardRef, ReactElement, useMemo, useState, VFC } from "react";
+import { forwardRef, useMemo, useState } from "react";
 
 import { formatPercent, formatFixed3 } from "../../utils/index";
 import { useAsyncFactory } from "../../utils/async";
@@ -9,27 +9,23 @@ import { Level } from "../../data/types/level";
 import { ModelModeSelector } from "../modeModel";
 import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
-import {
-  Box,
-  Table,
-  TableCell as MuiTableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TableCellProps,
-  TableBody,
-  Typography,
-  ToggleButtonGroup,
-  ToggleButton,
-  Tooltip,
-  ToggleButtonProps,
-  TooltipProps,
-  tooltipClasses,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Table from "@mui/material/Table";
+import MuiTableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TableBody from "@mui/material/TableBody";
+import Typography from "@mui/material/Typography";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButton from "@mui/material/ToggleButton";
+import Tooltip from "@mui/material/Tooltip";
+import { tooltipClasses } from "@mui/material/Tooltip";
+import type { TableCellProps, ToggleButtonProps, TooltipProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "../form";
 import dayjs from "dayjs";
-import { CalendarToday } from "@mui/icons-material";
+import CalendarToday from "@mui/icons-material/CalendarToday";
 import { GameMode } from "../../data/types";
 
 const HEADERS = ["等级"].concat(["一位率", "二位率", "三位率", "四位率"].slice(0, Conf.rankColors.length), [
@@ -73,13 +69,15 @@ export const StyledTooltip = styled(({ className, ...props }: TooltipProps) => {
     textAlign: "center",
   },
 }));
-const TooltipToggleButton: VFC<TooltipToggleButtonProps> = forwardRef(({ TooltipProps, ...props }, ref) => {
-  return (
-    <StyledTooltip {...TooltipProps}>
-      <ToggleButton ref={ref} {...props} />
-    </StyledTooltip>
-  );
-});
+const TooltipToggleButton = forwardRef<HTMLButtonElement, TooltipToggleButtonProps>(
+  ({ TooltipProps, ...props }, ref) => {
+    return (
+      <StyledTooltip {...TooltipProps}>
+        <ToggleButton ref={ref} {...props} />
+      </StyledTooltip>
+    );
+  }
+);
 
 const dataLoaders = {
   overall: getGlobalStatistics,
@@ -161,20 +159,16 @@ export default function DataByRank() {
               setSelectedDate(date);
               setDataRange("overall");
             }}
-            renderInput={({ inputRef, InputProps }) => (
-              <Box
-                ref={inputRef}
-                onClick={(InputProps?.endAdornment as ReactElement)?.props?.children?.props?.onClick}
-                sx={{ display: "flex", alignItems: "center" }}
-              >
+            trigger={
+              <>
                 <CalendarToday />
-                <Box ml={1}>
+                <Box sx={{ ml: 1 }}>
                   {effectiveDataRange === "date"
                     ? data?._lastModified?.format("YYYY-MM-DD") || "..."
                     : t("日期", { ns: "form" })}
                 </Box>
-              </Box>
-            )}
+              </>
+            }
           />
         </ToggleButton>
       </ToggleButtonGroup>
@@ -237,7 +231,7 @@ export default function DataByRank() {
               </TableBody>
             </Table>
           </TableContainer>
-          <Typography mt={2} textAlign="right">
+          <Typography sx={{ mt: 2, textAlign: "right" }}>
             {t("统计对战数：")}
             {Math.floor(
               modeData.map(([, levelData]) => levelData.basic.count).reduce((a, b) => a + b, 0) / Conf.rankColors.length

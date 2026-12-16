@@ -1,4 +1,4 @@
-import React, { useReducer, useContext, ReactChild } from "react";
+import React, { useReducer, useContext, ReactNode } from "react";
 import { useMemo } from "react";
 import { GameMode } from "../../data/types";
 
@@ -11,11 +11,10 @@ type ModelUpdate = Partial<Model>;
 type DispatchModelUpdate = (props: ModelUpdate) => void;
 
 const DEFAULT_MODEL: Model = { selectedModes: [] };
-// eslint-disable-next-line @typescript-eslint/no-empty-function
 const ModelContext = React.createContext<[Readonly<Model>, DispatchModelUpdate]>([{ ...DEFAULT_MODEL }, () => {}]);
 export const useModel = () => useContext(ModelContext);
 
-export function ModelModeProvider({ children }: { children: ReactChild | ReactChild[] }) {
+export function ModelModeProvider({ children }: { children: ReactNode }) {
   const [model, updateModel] = useReducer(
     (oldModel: Model, newProps: ModelUpdate): Model => ({
       ...oldModel,

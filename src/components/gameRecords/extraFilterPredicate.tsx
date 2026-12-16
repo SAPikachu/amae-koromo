@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import React, { useContext, useMemo, useState } from "react";
 import { FilterPredicate } from "../../data/source/records/provider";
 

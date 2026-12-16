@@ -1,10 +1,37 @@
-import { generatePath as genPath } from "react-router-dom";
-import { Model } from "./model";
+import type { Model } from "./model";
 import dayjs from "dayjs";
 
-export const PLAYER_PATH =
-  "/player/:id/:mode([0-9.]+)?/:search(-[^/]+)?/:startDate(\\d{4}-\\d{2}-\\d{2}|\\d{6,})?/:endDate(\\d{4}-\\d{2}-\\d{2}|\\d{6,})?";
-export const PATH = "/:date(\\d{4}-\\d{2}-\\d{2})/:mode([0-9]+)?/:search?";
+// Router paths no longer accept regex-constrained optional segments. Match
+// the data filters first, leaving the remaining suffix for nested player tabs.
+const playerPath =
+  /^\/player\/(?<id>[^/]+)(?:\/(?<mode>[0-9.]+)(?=\/|$))?(?:\/(?<search>-[^/]+))?(?:\/(?<startDate>\d{4}-\d{2}-\d{2}|\d{6,})(?=\/|$))?(?:\/(?<endDate>\d{4}-\d{2}-\d{2}|\d{6,})(?=\/|$))?/i;
+const listingPath = /^\/(?<date>\d{4}-\d{2}-\d{2})(?:\/(?<mode>\d+))?(?:\/(?<search>[^/]+))?\/?$/;
+
+export function parseRecordPath(pathname: string) {
+  try {
+    const player = playerPath.exec(pathname);
+    const match = player || listingPath.exec(pathname);
+    if (!match && pathname !== "/") return null;
+    const params = Object.fromEntries(
+      Object.entries(match?.groups || {}).map(([key, value]) => [key, value && decodeURIComponent(value)])
+    );
+    if (player) return { view: "player" as const, base: player[0], params: { ...params, id: params.id } };
+    return { view: "listing" as const, params };
+  } catch {
+    return null;
+  }
+}
+
+function path(...parts: (string | number | undefined)[]) {
+  return (
+    "/" +
+    parts
+      .filter(Boolean)
+      .map((part) => encodeURIComponent(String(part)))
+      .join("/")
+  );
+}
+
 function dateToStringSafe(value: dayjs.ConfigType | null | undefined): string | undefined {
   if (!value) {
     return undefined;
@@ -24,17 +51,14 @@ function dateToStringSafe(value: dayjs.ConfigType | null | undefined): string | 
 
 export function generatePath(model: Model): string {
   if (model.type === "player") {
-    if (model.limit) {
-      delete model.startDate;
-      delete model.endDate;
-    }
-    let result = genPath(PLAYER_PATH, {
-      id: model.playerId,
-      startDate: dateToStringSafe(model.startDate),
-      endDate: dateToStringSafe(model.endDate),
-      mode: model.selectedModes.join(".") || undefined,
-      search: model.searchText ? "-" + model.searchText : undefined,
-    } as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+    let result = path(
+      "player",
+      model.playerId,
+      model.selectedModes.join("."),
+      model.searchText && "-" + model.searchText,
+      model.limit ? undefined : dateToStringSafe(model.startDate),
+      model.limit ? undefined : dateToStringSafe(model.endDate)
+    );
     const params = new URLSearchParams("");
     if (model.rank) {
       params.set("rank", model.rank.toString());
@@ -58,11 +82,7 @@ export function generatePath(model: Model): string {
   if (!dateString) {
     return "/";
   }
-  return genPath(PATH, {
-    date: dateString,
-    mode: model.selectedMode || undefined,
-    search: model.searchText || undefined,
-  } as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+  return path(dateString, model.selectedMode || undefined, model.searchText);
 }
 export function generatePlayerPathById(playerId: number | string): string {
   return generatePath({

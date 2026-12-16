@@ -1,13 +1,15 @@
 import { useState, useEffect, ReactNode } from "react";
 import React from "react";
-import { ReactComponentLike } from "prop-types";
 import { triggerRelayout } from "../../utils/index";
-import { Alert as MuiAlert, AlertColor, AlertTitle, Fade, AlertProps } from "@mui/material";
+import MuiAlert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Fade from "@mui/material/Fade";
+import type { AlertColor, AlertProps } from "@mui/material";
 import { loadPreference, savePreference } from "../../utils/preference";
 
 export function Alert({
   type = "info" as AlertColor,
-  container = React.Fragment as ReactComponentLike,
+  container = React.Fragment as React.ComponentType<React.PropsWithChildren>,
   stateName = "",
   closable = true,
   title = "",

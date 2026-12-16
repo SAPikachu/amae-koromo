@@ -4,7 +4,8 @@ import { Container } from "../layout";
 import { Alert } from "../misc/alert";
 import Conf from "../../utils/conf";
 import { useTranslation } from "react-i18next";
-import { AlertTitle, styled } from "@mui/material";
+import AlertTitle from "@mui/material/AlertTitle";
+import { styled } from "@mui/material/styles";
 
 const StyledUl = styled("ul")(({ theme }) => ({
   margin: "1rem -2rem 1rem 0",

@@ -1,5 +1,15 @@
-import { ContentCopy, PieChartRounded, ReadMore, Replay, SvgIconComponent } from "@mui/icons-material";
-import { Avatar, Dialog, List, ListItem, ListItemAvatar, ListItemButton, ListItemText } from "@mui/material";
+import ContentCopy from "@mui/icons-material/ContentCopy";
+import PieChartRounded from "@mui/icons-material/PieChartRounded";
+import ReadMore from "@mui/icons-material/ReadMore";
+import Replay from "@mui/icons-material/Replay";
+import type { SvgIconComponent } from "@mui/icons-material";
+import Avatar from "@mui/material/Avatar";
+import Dialog from "@mui/material/Dialog";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
 import copy from "copy-to-clipboard";
 import { useSnackbar } from "notistack";
 import React, { AnchorHTMLAttributes, useCallback, useEffect, useReducer } from "react";
@@ -24,7 +34,7 @@ const Action = ({
           <Icon fontSize="inherit" />
         </Avatar>
       </ListItemAvatar>
-      <ListItemText primary={text} primaryTypographyProps={{ variant: "body2", sx: { pr: 1 } }} />
+      <ListItemText primary={text} slotProps={{ primary: { variant: "body2", sx: { pr: 1 } } }} />
     </ListItemButton>
   </ListItem>
 );

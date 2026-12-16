@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/indent */
 import React from "react";
 
 import { CareerRankingItem, CareerRankingType } from "../../data/types/ranking";
@@ -12,18 +11,16 @@ import { ModelModeProvider, ModelModeSelector, useModel } from "../modeModel";
 import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
 import { CheckboxGroup } from "../form";
-import {
-  Box,
-  Grid,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-  Link,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Grid from "@mui/material/Grid";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+import Link from "@mui/material/Link";
 
 type ExtraColumnInternal = {
   label: string;
@@ -108,7 +105,7 @@ export function CareerRankingColumn({
 }) {
   const { t } = useTranslation();
   const [model] = useModel();
-  const modes = forceMode === undefined ? model.selectedModes.sort((a, b) => a - b) : [forceMode];
+  const modes = forceMode === undefined ? [...model.selectedModes].sort((a, b) => a - b) : [forceMode];
   const isMixedMode = modes.length !== 1;
   const data = useAsyncFactory(
     () =>
@@ -118,7 +115,7 @@ export function CareerRankingColumn({
   );
   return (
     <>
-      <Typography textAlign="center" mb={2} variant="h5">
+      <Typography sx={{ textAlign: "center", mb: 2 }} variant="h5">
         {t(title)}
       </Typography>
       {!disableMixedMode || !isMixedMode ? (
@@ -131,9 +128,7 @@ export function CareerRankingColumn({
           extraColumns={extraColumns.map((x) => ({ ...x, value: (item) => x.value(item, modes) }))}
         />
       ) : (
-        <Box textAlign="center" mt={4}>
-          {t("请选择模式")}
-        </Box>
+        <Box sx={{ textAlign: "center", mt: 4 }}>{t("请选择模式")}</Box>
       )}
     </>
   );
@@ -151,7 +146,7 @@ export function CareerRankingPlain({
   return (
     <Grid container spacing={2} rowSpacing={3}>
       {children.map((x, i) => (
-        <Grid item xs={12} md={6} lg key={i}>
+        <Grid size={{ xs: 12, md: 6, lg: "grow" }} key={i}>
           {x}
         </Grid>
       ))}

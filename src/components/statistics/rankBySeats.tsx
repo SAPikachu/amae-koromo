@@ -8,7 +8,8 @@ import SimplePieChart from "../charts/simplePieChart";
 import { useTranslation } from "react-i18next";
 import { RankRates } from "../../data/types";
 import Conf from "../../utils/conf";
-import { Grid, Typography } from "@mui/material";
+import Grid from "@mui/material/Grid";
+import Typography from "@mui/material/Typography";
 
 const SEAT_LABELS = "东南西北";
 
@@ -41,21 +42,21 @@ export default function RankBySeats() {
       <ModelModeSelector autoSelectFirst={true} />
       {selectedData ? (
         <>
-          <Grid container mt={2}>
-            <Grid item xs={12} sm overflow="hidden">
-              <Typography variant="h5" textAlign="center">
+          <Grid sx={{ mt: 2 }} container>
+            <Grid size={{ xs: 12, sm: "grow" }} sx={{ overflow: "hidden" }}>
+              <Typography sx={{ textAlign: "center" }} variant="h5">
                 {t("坐席吃一率")}
               </Typography>
               <Chart rates={selectedData[1]} numGames={selectedData.numGames} />
             </Grid>
-            <Grid item xs={12} sm overflow="hidden">
-              <Typography variant="h5" textAlign="center">
+            <Grid size={{ xs: 12, sm: "grow" }} sx={{ overflow: "hidden" }}>
+              <Typography sx={{ textAlign: "center" }} variant="h5">
                 {t(`坐席吃${selectedData.length > 4 ? "四" : "三"}率`)}
               </Typography>
               <Chart rates={selectedData[selectedData.length - 1]} numGames={selectedData.numGames} />
             </Grid>
           </Grid>
-          <Typography textAlign="right">
+          <Typography sx={{ textAlign: "right" }}>
             {t("统计对战数：")}
             {selectedData.numGames}
           </Typography>

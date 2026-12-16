@@ -1,22 +1,23 @@
-import { Close, Done, FilterAlt } from "@mui/icons-material";
-import {
-  Box,
-  Button,
-  ButtonGroup,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControlLabel,
-  IconButton,
-  TextField,
-} from "@mui/material";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Close from "@mui/icons-material/Close";
+import Done from "@mui/icons-material/Done";
+import FilterAlt from "@mui/icons-material/FilterAlt";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ButtonGroup from "@mui/material/ButtonGroup";
+import Checkbox from "@mui/material/Checkbox";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GameMode, getRankLabelByIndexRaw } from "../../data/types";
 import Conf from "../../utils/conf";
 import { CheckboxGroup } from "../form";
+import { generatePath } from "../gameRecords/routeUtils";
 import { Model, useModel } from "../gameRecords/model";
 
 const RANK_ITEMS = [
@@ -59,7 +60,7 @@ function ExtraSettingsBody({ model, updateModel }: { model: Model; updateModel: 
         items={RANK_ITEMS}
         onChange={(items) => setRank(items[0].key)}
       />
-      <Box mt={2}>
+      <Box sx={{ mt: 2 }}>
         <TextField
           fullWidth
           label={t("查找玩家")}
@@ -67,7 +68,7 @@ function ExtraSettingsBody({ model, updateModel }: { model: Model; updateModel: 
           onChange={updateSearchTextFromEvent}
         />
       </Box>
-      <Box mt={2}>
+      <Box sx={{ mt: 2 }}>
         <FormControlLabel
           label={t("巅峰对决").toString()}
           control={
@@ -91,10 +92,8 @@ function ExtraSettingsDialog({ open, onClose }: { open: boolean; onClose: () => 
   const { t } = useTranslation();
   const [globalModel, globalUpdateModel] = useModel();
   const [modelChanges, setModelChanges] = useState<Partial<Model>>({});
-  useEffect(() => {
-    setModelChanges({});
-  }, [globalModel]);
-  const mergedModel = useMemo<Model>(() => ({ ...globalModel, ...modelChanges } as Model), [globalModel, modelChanges]);
+
+  const mergedModel = useMemo<Model>(() => ({ ...globalModel, ...modelChanges }) as Model, [globalModel, modelChanges]);
   const onSubmit = useCallback(() => {
     if (modelChanges.type === "player") {
       globalUpdateModel(modelChanges);
@@ -106,7 +105,7 @@ function ExtraSettingsDialog({ open, onClose }: { open: boolean; onClose: () => 
     [setModelChanges]
   );
   return (
-    <Dialog open={open} disableEscapeKeyDown>
+    <Dialog open={open}>
       <DialogTitle>{t("筛选")}</DialogTitle>
       <DialogContent>
         <ExtraSettingsBody model={mergedModel} updateModel={onUpdateModel} />
@@ -126,7 +125,7 @@ export default function ExtraSettings() {
   const [model, updateModel] = useModel();
   const extraSettingsEnabled = Model.hasAdvancedParams(model);
   return (
-    <Box alignSelf={[undefined, undefined, "flex-end"]}>
+    <Box sx={{ alignSelf: [undefined, undefined, "flex-end"] }}>
       {extraSettingsEnabled ? (
         <ButtonGroup variant="contained">
           <Button disableElevation startIcon={<FilterAlt />} onClick={() => setOpen(true)}>
@@ -152,7 +151,7 @@ export default function ExtraSettings() {
         </Button>
       )}
 
-      <ExtraSettingsDialog open={open} onClose={() => setOpen(false)}></ExtraSettingsDialog>
+      <ExtraSettingsDialog key={generatePath(model)} open={open} onClose={() => setOpen(false)}></ExtraSettingsDialog>
     </Box>
   );
 }

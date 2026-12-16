@@ -1,9 +1,10 @@
-import React from "react";
-import { useContext } from "react";
-import { useRouteMatch, Switch, Route, Redirect, useLocation } from "react-router";
-import { Helmet } from "react-helmet";
-import { TFunction, useTranslation } from "react-i18next";
-import { Stack, StackProps } from "@mui/material";
+import React, { useContext } from "react";
+import { Navigate, useLocation } from "react-router";
+import { PageTitle } from "../misc/canonicalLink";
+import { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+import Stack from "@mui/material/Stack";
+import type { StackProps } from "@mui/material";
 import NavButton from "../misc/navButton";
 
 type RouteDefProps = {
@@ -22,6 +23,13 @@ export const ViewRoutes: React.FunctionComponent<RoutesProps> = () => {
 };
 const Context = React.createContext<RouteDefProps[]>([]);
 
+export const ViewBase = React.createContext("");
+function useBase() {
+  const base = useContext(ViewBase);
+  const { pathname } = useLocation();
+  return base || "/" + pathname.split("/")[1];
+}
+
 export function NavButtons({
   replace = false,
   keepState = false,
@@ -30,20 +38,17 @@ export function NavButtons({
 }) {
   const { t } = useTranslation("navButtons");
   const routes = useContext(Context);
-  const match = useRouteMatch() || { url: "" };
-  const urlBase = match.url.replace(/\/+$/, "");
+  const loc = useLocation();
+  const urlBase = useBase();
   return (
-    <Stack direction="row" spacing={0} sx={{ mb: 2, ...sx }} flexWrap="wrap">
+    <Stack direction="row" spacing={0} sx={{ flexWrap: "wrap", mb: 2, ...sx }}>
       {routes
         .filter((x) => !x.disabled)
         .map((route) => (
           <NavButton
             key={route.path}
-            href={(loc) => ({
-              pathname: `${urlBase}/${route.path}`,
-              state: keepState ? loc.state : undefined,
-              ...(withQueryString && loc.search ? { search: loc.search } : {}),
-            })}
+            href={`${urlBase}/${route.path}${withQueryString ? loc.search : ""}`}
+            state={keepState ? loc.state : undefined}
             replace={replace}
             exact={!!route.exact}
             color="info"
@@ -58,57 +63,31 @@ export function NavButtons({
   );
 }
 
-export function ViewSwitch({
-  defaultRenderDirectly = false,
-  mutateTitle = true,
-  children,
-}: {
-  defaultRenderDirectly?: boolean;
-  mutateTitle?: boolean;
-  children?: React.ReactChild | React.ReactChildren;
-}) {
+export function ViewSwitch({ mutateTitle = true }: { mutateTitle?: boolean }) {
   const { t } = useTranslation("navButtons");
-  const routes = useContext(Context);
-  const match = useRouteMatch() || { url: "" };
+  const routes = useContext(Context).filter((route) => !route.disabled);
+  const base = useBase();
   const loc = useLocation();
-  const urlBase = match.url.replace(/\/+$/, "");
-  if (loc.pathname.indexOf("%") !== -1) {
-    try {
-      decodeURI(loc.pathname);
-    } catch (e) {
-      return <Redirect to={`${urlBase.replace(/%/g, "")}/`} />;
-    }
+  const suffix = loc.pathname
+    .slice(base.length)
+    .toLowerCase()
+    .replace(/^\/+|\/+$/g, "");
+  const route = routes.find(({ path, exact }) => path === suffix || (!exact && suffix.startsWith(path + "/")));
+  if (!route) {
+    return <Navigate replace state={loc.state} to={{ ...loc, pathname: `${base}/${routes[0].path}` }} />;
   }
   return (
-    <Switch>
-      {routes
-        .filter((x) => !x.disabled)
-        .map((route) => (
-          <Route exact={route.exact} key={route.path} path={`${urlBase}/${route.path}`}>
-            {mutateTitle && (
-              <Helmet>
-                <title>{typeof route.title === "string" ? t(route.title) : route.title(t)}</title>
-              </Helmet>
-            )}
-            {route.children}
-          </Route>
-        ))}
-      <Route>
-        {defaultRenderDirectly ? (
-          routes.filter((x) => !x.disabled)[0].children
-        ) : (
-          <Redirect to={{ ...loc, pathname: `${urlBase}/${routes.filter((x) => !x.disabled)[0].path}` }} push={false} />
-        )}
-      </Route>
-      {children}
-    </Switch>
+    <ViewBase.Provider value={`${base}/${route.path}`}>
+      {mutateTitle && <PageTitle title={typeof route.title === "string" ? t(route.title) : route.title(t)} />}
+      {route.children}
+    </ViewBase.Provider>
   );
 }
 
 export function SimpleRoutedSubViews({
   children,
 }: {
-  children: [React.FunctionComponentElement<RoutesProps>, ...(React.ReactChild | React.ReactChildren)[]];
+  children: [React.FunctionComponentElement<RoutesProps>, ...React.ReactNode[]];
 }) {
   return (
     <Context.Provider value={children[0].props.children.map((x) => x.props)}>{children.slice(1)}</Context.Provider>

@@ -1,4 +1,4 @@
-import { Switch, Route, Redirect } from "react-router-dom";
+import { Navigate, useLocation } from "react-router";
 
 import { RouteSync } from "./routeSync";
 import Loadable from "../misc/customizedLoadable";
@@ -6,7 +6,8 @@ import { PageCategory } from "../misc/tracker";
 import Home from "./home";
 import { ExtraFilterPredicateProvider } from "./extraFilterPredicate";
 import { DataAdapterProvider } from "./dataAdapterProvider";
-import { PLAYER_PATH, PATH } from "./routeUtils";
+import { parseRecordPath } from "./routeUtils";
+import { ViewBase } from "../routing";
 
 const PlayerDetails = Loadable({
   loader: () => import("../playerDetails/playerDetails"),
@@ -15,11 +16,13 @@ const GameRecordTablePlayerView = Loadable({
   loader: () => import("./tableViews").then((x) => ({ default: x.GameRecordTablePlayerView })),
 });
 
-function Routes() {
-  return (
-    <Switch>
-      <Route path={PLAYER_PATH}>
-        <RouteSync view="player" />
+export default function Routes() {
+  const route = parseRecordPath(useLocation().pathname);
+  if (!route) return <Navigate replace to="/" />;
+  if (route.view === "player") {
+    return (
+      <ViewBase.Provider value={route.base}>
+        <RouteSync {...route} />
         <PageCategory category="Player" />
         <ExtraFilterPredicateProvider>
           <DataAdapterProvider>
@@ -27,18 +30,16 @@ function Routes() {
             <GameRecordTablePlayerView />
           </DataAdapterProvider>
         </ExtraFilterPredicateProvider>
-      </Route>
-      <Route exact path={["/", PATH]}>
-        <RouteSync view="listing" />
-        <PageCategory category="Listing" />
-        <DataAdapterProvider>
-          <Home />
-        </DataAdapterProvider>
-      </Route>
-      <Route>
-        <Redirect to="/" />
-      </Route>
-    </Switch>
+      </ViewBase.Provider>
+    );
+  }
+  return (
+    <>
+      <RouteSync {...route} />
+      <PageCategory category="Listing" />
+      <DataAdapterProvider>
+        <Home />
+      </DataAdapterProvider>
+    </>
   );
 }
-export default Routes;

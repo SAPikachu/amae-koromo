@@ -1,4 +1,4 @@
-import { useTheme } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import React, { useEffect, useRef, useCallback } from "react";
 
@@ -12,7 +12,6 @@ export function scrollToTop() {
   window.scrollTo(0, 0);
   requestAnimationFrame(() => window.scrollTo(0, 0));
 }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const formatPercent = (x: any) => {
   if (!x) {
     return "0%";
@@ -38,9 +37,9 @@ export function useEventCallback<T extends unknown[]>(fn: (...args: T) => void, 
   }, [fn, ...dependencies]);
 
   return useCallback(
-    (...args) => {
+    (...args: T) => {
       const fn = ref.current;
-      return fn(...(args as T));
+      return fn(...args);
     },
     [ref]
   );

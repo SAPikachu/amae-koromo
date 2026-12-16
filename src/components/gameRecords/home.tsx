@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 
 import { FilterPanel } from "./filterPanel";
 import { PlayerSearch } from "./playerSearch";
-import { Box, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import Loadable from "../misc/customizedLoadable";
 import { useModel } from "./model";
 import Conf from "../../utils/conf";
@@ -16,16 +17,16 @@ export default function Home() {
   const [model] = useModel();
   return (
     <>
-      <Typography variant="h4" mb={3} textAlign="center">
+      <Typography sx={{ mb: 3, textAlign: "center" }} variant="h4">
         {t("查找玩家")}
       </Typography>
-      <Box mb={5}>
+      <Box sx={{ mb: 5 }}>
         <PlayerSearch />
       </Box>
-      <Typography variant="h4" mb={3} textAlign="center">
+      <Typography sx={{ mb: 3, textAlign: "center" }} variant="h4">
         {t("对局浏览")}
       </Typography>
-      <Box mb={5}>
+      <Box sx={{ mb: 5 }}>
         <FilterPanel />
       </Box>
       {(model.type === undefined && model.selectedMode) || Conf.availableModes.length <= 1 ? (

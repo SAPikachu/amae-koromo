@@ -1,13 +1,9 @@
-import {
-  Box,
-  Typography,
-  Tooltip,
-  TooltipProps,
-  styled,
-  tooltipClasses,
-  TypographyProps,
-  useTheme,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import { tooltipClasses } from "@mui/material/Tooltip";
+import { styled, useTheme } from "@mui/material/styles";
+import type { TooltipProps, TypographyProps } from "@mui/material";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import React, { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -89,19 +85,16 @@ const StatItem = React.memo(function ({
   label: string;
   description?: ReactNode;
   i18nNamespace?: string[];
-  children: React.ReactChild;
+  children: React.ReactNode;
   valueProps?: TypographyProps;
-  extraTip?: ReactNode | (() => ReactNode);
+  extraTip?: ReactNode;
 }) {
   const { t } = useTranslation(i18nNamespace);
-  if (typeof extraTip === "function") {
-    extraTip = extraTip();
-  }
   const translatedTip =
     (description ? (typeof description === "string" ? t(description).toString() : description) : "") || "";
   return (
-    <Box display="flex" justifyContent="space-between">
-      <Typography variant="subtitle2" lineHeight="1.25" mr={[1, 2]} noWrap textOverflow="initial">
+    <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+      <Typography sx={{ lineHeight: "1.25", mr: [1, 2], textOverflow: "initial" }} variant="subtitle2" noWrap>
         {t(label)}
       </Typography>
       <StatTooltip
@@ -109,9 +102,9 @@ const StatItem = React.memo(function ({
           !translatedTip && !extraTip ? (
             ""
           ) : (
-            <Box padding={1}>
+            <Box sx={{ padding: 1 }}>
               {translatedTip && typeof translatedTip === "string" ? (
-                <Box whiteSpace="pre-wrap">{translatedTip}</Box>
+                <Box sx={{ whiteSpace: "pre-wrap" }}>{translatedTip}</Box>
               ) : (
                 translatedTip
               )}
@@ -121,7 +114,15 @@ const StatItem = React.memo(function ({
         }
         arrow
       >
-        <Typography variant="body2" lineHeight="1.25" noWrap textAlign="right" {...valueProps}>
+        <Typography
+          variant="body2"
+          noWrap
+          {...valueProps}
+          sx={[
+            { lineHeight: "1.25", textAlign: "right" },
+            ...(Array.isArray(valueProps.sx) ? valueProps.sx : [valueProps.sx]),
+          ]}
+        >
           {children}
         </Typography>
       </StatTooltip>

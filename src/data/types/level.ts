@@ -150,7 +150,6 @@ export class Level {
   }
   getAdjustedLevel(score: number): Level {
     score = this.getVersionAdjustedScore(score);
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
     let level: Level = this.getVersionAdjustedLevel();
     let maxPoints = level.getMaxPoint();
     if (maxPoints && score >= maxPoints) {
@@ -207,7 +206,6 @@ export type LevelWithDelta = {
   score: number;
   delta: number;
 };
-// eslint-disable-next-line @typescript-eslint/no-redeclare
 export const LevelWithDelta = Object.freeze({
   format(obj: LevelWithDelta): string {
     return new Level(obj.id).formatAdjustedScoreWithTag(obj.score + obj.delta);

@@ -1,4 +1,6 @@
-import { Box, Typography, useTheme } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { useTheme } from "@mui/material/styles";
 import React, { SVGAttributes } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { getGlobalHistogram } from "../../data/source/misc";
@@ -55,7 +57,7 @@ const Histogram = React.memo(function ({
   const barMax = Math.max(...histogram.bins);
   const binStep = (histogram.max - histogram.min) / histogram.bins.length;
   const splitPoint = value === undefined ? histogram.bins.length : Math.ceil((value - histogram.min) / binStep);
-  const ValueLine = ({ v, ...props }: { v: number } & SVGAttributes<SVGLineElement>) => {
+  const renderValueLine = ({ v, ...props }: { v: number } & SVGAttributes<SVGLineElement>) => {
     if (v < histogram.min || v > histogram.max) {
       return <></>;
     }
@@ -99,10 +101,10 @@ const Histogram = React.memo(function ({
         )}
         {!Number.isInteger(binStep) && histogram.bins.length > 60 && (
           <g>
-            <ValueLine v={data.mean} />
-            {extraMeanLines.map((v, index) => (
-              <ValueLine key={index} v={v} strokeDasharray="4 12" strokeDashoffset={index * 3} />
-            ))}
+            {renderValueLine({ v: data.mean })}
+            {extraMeanLines.map((v, index) =>
+              renderValueLine({ v, strokeDasharray: "4 12", strokeDashoffset: index * 3 })
+            )}
           </g>
         )}
       </g>
@@ -129,16 +131,16 @@ const StatHistogramInner = React.memo(function ({
     value === undefined
       ? 0
       : shouldUseClamped(value, histogramData) && histogramData.histogramClamped
-      ? getValueAccumulation(value, histogramData.histogramClamped) +
-        getValueAccumulation(histogramData.histogramClamped.min, histogramData.histogramFull)
-      : getValueAccumulation(value, histogramData.histogramFull);
+        ? getValueAccumulation(value, histogramData.histogramClamped) +
+          getValueAccumulation(histogramData.histogramClamped.min, histogramData.histogramFull)
+        : getValueAccumulation(value, histogramData.histogramFull);
   return (
     <Box>
       <Typography variant="inherit">
         <Trans defaults="{{mode}}平均值：" values={{ mode: t(modeLabelNonTranslated(mode)) }} />
         {valueFormatter(histogramData.mean)}
       </Typography>
-      <Typography variant="inherit" mb={2}>
+      <Typography sx={{ mb: 2 }} variant="inherit">
         <Trans defaults="{{mode}}各段位平均值：" values={{ mode: t(modeLabelNonTranslated(mode)) }} />
         {rankMeans.map(valueFormatter).join(" / ")}
       </Typography>

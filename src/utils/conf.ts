@@ -6,7 +6,7 @@ const domain =
 
 export const CONFIGURATIONS = {
   DEFAULT: {
-    apiSuffix: process.env.NODE_ENV === "development" ? "api-test/v2/pl4/" : "api/v2/pl4/",
+    apiSuffix: import.meta.env.DEV ? "api-test/v2/pl4/" : "api/v2/pl4/",
     features: {
       ranking: [GameMode.王座, GameMode.玉, GameMode.玉东] as GameMode[] | false,
       statistics: true,
@@ -88,9 +88,7 @@ export const CONFIGURATIONS = {
 
 type Configuration = typeof CONFIGURATIONS.DEFAULT;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mergeDeep<T extends { [key: string]: any }>(...objects: Partial<T>[]): T {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const isObject = <T>(obj: T) => obj && typeof obj === "object" && (obj as any).constructor === Object;
 
   return objects.reduce((prev: T, obj: Partial<T>) => {
@@ -99,13 +97,10 @@ function mergeDeep<T extends { [key: string]: any }>(...objects: Partial<T>[]): 
       const oVal = obj[key];
 
       if (Array.isArray(pVal) && Array.isArray(oVal)) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         prev[key] = oVal as any;
       } else if (isObject(pVal) && isObject(oVal)) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         prev[key] = mergeDeep(pVal, oVal as any);
       } else {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         prev[key] = oVal as any;
       }
     });

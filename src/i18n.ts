@@ -4,7 +4,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 
 import { triggerRelayout } from "./utils";
 
-const DEBUG = process.env.NODE_ENV === "development" && sessionStorage.i18nDebug;
+const DEBUG = import.meta.env.DEV && !!sessionStorage.i18nDebug;
 
 if (DEBUG) {
   sessionStorage.removeItem("__i18nMissingKeys");
@@ -32,13 +32,15 @@ i18n
   .init({
     lowerCaseLng: true,
     fallbackLng: "zh-hans",
+    // Each locale ships as one file. Register its namespaces together so
+    // opening the filter dialog doesn't suspend the player details.
+    ns: ["default", "form", "navButtons", "gameModeShort"],
     defaultNS: "default",
     debug: DEBUG,
-    whitelist: ["ja", "zh-hans", "en", "ko"],
+    supportedLngs: ["ja", "zh-hans", "en", "ko"],
     detection: {
       order: ["localStorage", "navigator"],
       caches: ["localStorage"],
-      checkWhitelist: true,
     },
 
     returnEmptyString: false,
@@ -57,7 +59,7 @@ i18n
           missingKeys[l][ns][key] = "";
           sessionStorage.setItem("__i18nMissingKeys", JSON.stringify(missingKeys));
         }
-      : false,
+      : undefined,
 
     nsSeparator: false,
     keySeparator: false,
@@ -67,7 +69,7 @@ i18n
     },
   });
 
-if ("document" in global) {
+if (typeof document !== "undefined") {
   // Fix error in node
   i18n.on("languageChanged", function () {
     document.documentElement.lang = i18n.language;

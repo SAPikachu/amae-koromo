@@ -8,19 +8,17 @@ import { SimpleRoutedSubViews, ViewRoutes, RouteDef, NavButtons, ViewSwitch } fr
 import { useModel } from "../gameRecords/model";
 import { useTranslation } from "react-i18next";
 import { StatList, StatTooltip } from "./statItem";
-import {
-  Box,
-  IconButton,
-  Link,
-  styled,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@mui/material";
-import { FormatListBulleted } from "@mui/icons-material";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import Link from "@mui/material/Link";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+import { styled } from "@mui/material/styles";
+import FormatListBulleted from "@mui/icons-material/FormatListBulleted";
 
 type RateItem = {
   player: PlayerRecord;
@@ -46,7 +44,7 @@ const StyledTable = styled(Table)(({ theme }) => ({
     color: "inherit",
     padding: theme.spacing(0.5),
   },
-  "& .MuiTableCell-root:not(:first-child)": {
+  "& .MuiTableCell-root:not(:first-of-type)": {
     textAlign: "right",
   },
   "& .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-root": {
@@ -57,7 +55,7 @@ function TipTable({ item }: { item: RateItem }) {
   const { t } = useTranslation();
   return (
     <Box>
-      <Typography textAlign="center" variant="body2" my={1}>
+      <Typography sx={{ textAlign: "center", my: 1 }} variant="body2">
         {t("胜率：")}
         {formatPercent(item.win / item.count)}
       </Typography>
@@ -130,8 +128,8 @@ export function SameMatchRateTable({ numGames = 100, numDisplay = 12, currentAcc
           map[player.accountId] = {
             player,
             count: 0,
-            resultSelf: new Array<number>(game.players.length).fill(0) as RankRates,
-            resultOpponent: new Array<number>(game.players.length).fill(0) as RankRates,
+            resultSelf: game.players.map(() => 0) as RankRates,
+            resultOpponent: game.players.map(() => 0) as RankRates,
             pointSelf: 0,
             pointOpponent: 0,
             win: 0,
@@ -180,13 +178,10 @@ export function SameMatchRateTable({ numGames = 100, numDisplay = 12, currentAcc
     <StatList className="mobile-1col">
       {rates.slice(0, numDisplay).map((x) => (
         <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
-          sx={{ whiteSpace: "nowrap" }}
+          sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", whiteSpace: "nowrap" }}
           key={x.player.accountId}
         >
-          <Typography variant="body2" mr={2}>
+          <Typography sx={{ mr: 2 }} variant="body2">
             <Link href={generatePlayerPathById(x.player.accountId)}>{x.player.nickname}</Link>
             <IconButton
               size="small"

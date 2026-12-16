@@ -1,38 +1,60 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
-
 import dayjs from "dayjs";
-import { useCallback } from "react";
-
-import { DatePicker as MuiDatePicker, DatePickerProps } from "@mui/lab";
-import { TextField } from "@mui/material";
+import { ReactNode } from "react";
+import { DatePicker as MuiDatePicker } from "@mui/x-date-pickers/DatePicker";
+import { usePickerContext } from "@mui/x-date-pickers/hooks";
 import { useTranslation } from "react-i18next";
 
+function Trigger() {
+  const { triggerRef, setOpen, label } = usePickerContext();
+  return (
+    <span ref={triggerRef} onClick={() => setOpen(true)} style={{ display: "flex", alignItems: "center" }}>
+      {label}
+    </span>
+  );
+}
+
 export function DatePicker({
-  date = dayjs() as dayjs.ConfigType,
-  onChange = (() => {}) as (_: dayjs.Dayjs) => void,
-  min = 0 as dayjs.ConfigType,
-  max = dayjs() as dayjs.ConfigType,
+  date = dayjs(),
+  onChange,
+  min = 0,
+  max = dayjs(),
   label = "",
   fullWidth = false,
-  size = "medium" as "medium" | "small",
-  renderInput = null as null | DatePickerProps["renderInput"],
+  size = "medium",
+  trigger,
+}: {
+  date?: dayjs.ConfigType;
+  onChange: (date: dayjs.Dayjs) => void;
+  min?: dayjs.ConfigType;
+  max?: dayjs.ConfigType;
+  label?: string;
+  fullWidth?: boolean;
+  size?: "medium" | "small";
+  trigger?: ReactNode;
 }) {
-  const handleChange = useCallback(
-    (value: dayjs.Dayjs | null) => onChange(value || dayjs(date).startOf("day")),
-    [date, onChange]
-  );
   const { t } = useTranslation("form");
   return (
     <MuiDatePicker
-      disableCloseOnSelect={false}
-      label={t(label)}
+      closeOnSelect
+      label={trigger || t(label)}
       value={dayjs(date)}
-      onChange={handleChange}
-      ignoreInvalidInputs
-      toolbarFormat=" "
-      toolbarTitle=""
-      mask="____-__-__"
-      renderInput={renderInput || ((params: any) => <TextField fullWidth={fullWidth} size={size} {...params} />)} // eslint-disable-line @typescript-eslint/no-explicit-any
+      onChange={(value, context) => {
+        if (value && !context.validationError) onChange(value);
+      }}
+      slots={trigger ? { field: Trigger } : undefined}
+      slotProps={{
+        textField: {
+          fullWidth,
+          size,
+          sx: {
+            width: fullWidth ? "100%" : 298,
+            maxWidth: "100%",
+            "& .MuiPickersOutlinedInput-root": { backgroundColor: "rgba(255, 255, 255, 0.5)" },
+          },
+        },
+        toolbar: { hidden: true },
+        calendarHeader: { format: "YYYY - MM" },
+      }}
       minDate={dayjs(min)}
       maxDate={dayjs(max)}
     />

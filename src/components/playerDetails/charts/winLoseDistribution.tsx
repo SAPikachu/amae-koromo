@@ -4,7 +4,9 @@ import { sum } from "../../../utils";
 import { formatPercent } from "../../../utils/index";
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Box, Typography, useTheme } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { useTheme } from "@mui/material/styles";
 
 function buildItems(
   stats: PlayerExtendedStats,
@@ -47,10 +49,10 @@ const WinLoseDistribution = React.memo(function ({ stats }: { stats: PlayerExten
   }, [stats]);
   return (
     <Box
-      display="grid"
-      width="100%"
-      gridTemplateColumns={["1fr", "1fr", "1fr 1fr", "1fr 1fr 1fr"]}
       sx={{
+        display: "grid",
+        width: "100%",
+        gridTemplateColumns: ["1fr", "1fr", "1fr 1fr", "1fr 1fr 1fr"],
         gridColumnGap: theme.spacing(2),
         "& > .MuiBox-root": {
           maxWidth: 480,
@@ -61,7 +63,7 @@ const WinLoseDistribution = React.memo(function ({ stats }: { stats: PlayerExten
       }}
     >
       <Box>
-        <Typography variant="subtitle1" textAlign="center">
+        <Typography sx={{ textAlign: "center" }} variant="subtitle1">
           {t("和牌时")}
         </Typography>
         <SimplePieChart
@@ -74,7 +76,7 @@ const WinLoseDistribution = React.memo(function ({ stats }: { stats: PlayerExten
         />
       </Box>
       <Box>
-        <Typography variant="subtitle1" textAlign="center">
+        <Typography sx={{ textAlign: "center" }} variant="subtitle1">
           {t("放铳时")}
         </Typography>
         <SimplePieChart
@@ -87,7 +89,7 @@ const WinLoseDistribution = React.memo(function ({ stats }: { stats: PlayerExten
         />
       </Box>
       <Box>
-        <Typography variant="subtitle1" textAlign="center">
+        <Typography sx={{ textAlign: "center" }} variant="subtitle1">
           {t("放铳至")}
         </Typography>
         <SimplePieChart

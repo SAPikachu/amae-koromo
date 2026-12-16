@@ -1,4 +1,4 @@
-import { Route, Switch } from "react-router-dom";
+import { Route, Routes as RouterRoutes } from "react-router";
 import Loadable from "../misc/customizedLoadable";
 import GameRecords from "../gameRecords";
 import { PageCategory } from "../misc/tracker";
@@ -18,27 +18,36 @@ const ContestTools = Loadable({
 });
 export function Routes() {
   return (
-    <Switch>
-      <Route path="/ranking">
-        <PageCategory category="Ranking" />
-        <Ranking />
-      </Route>
-      <Route path="/statistics">
-        <PageCategory category="Statistics" />
-        <Statistics />
-      </Route>
-      <Route path="/highlight">
-        <PageCategory category="RecentHighlight" />
-        <RecentHighlight />
-      </Route>
-      {Conf.features.contestTools ? (
-        <Route path="/contest-tools">
-          <ContestTools />
-        </Route>
-      ) : null}
-      <Route path="/">
-        <GameRecords />
-      </Route>
-    </Switch>
+    <RouterRoutes>
+      <Route
+        path="/ranking/*"
+        element={
+          <>
+            <PageCategory category="Ranking" />
+            <Ranking />
+          </>
+        }
+      />
+      <Route
+        path="/statistics/*"
+        element={
+          <>
+            <PageCategory category="Statistics" />
+            <Statistics />
+          </>
+        }
+      />
+      <Route
+        path="/highlight/*"
+        element={
+          <>
+            <PageCategory category="RecentHighlight" />
+            <RecentHighlight />
+          </>
+        }
+      />
+      {Conf.features.contestTools ? <Route path="/contest-tools/*" element={<ContestTools />} /> : null}
+      <Route path="/*" element={<GameRecords />} />
+    </RouterRoutes>
   );
 }

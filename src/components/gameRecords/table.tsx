@@ -1,19 +1,17 @@
 import React, { useCallback, useEffect, useMemo } from "react";
-import { Index } from "react-virtualized";
-import { ColumnProps, Table } from "react-virtualized/dist/es/Table";
-import { AutoSizer } from "react-virtualized/dist/es/AutoSizer";
+import { ColumnProps, Table } from "react-virtualized";
 import clsx from "clsx";
 
-import { useScrollerProps } from "../misc/scroller";
 import { useDataAdapter } from "./dataAdapterProvider";
 import { triggerRelayout, useIsMobile } from "../../utils/index";
 import Loading from "../misc/loading";
 import { useTranslation } from "react-i18next";
 import { TableColumnDef } from "./columns";
-import { Box, styled, useTheme } from "@mui/material";
+import Box from "@mui/material/Box";
+import { styled, useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
-export { Column } from "react-virtualized/dist/es/Table";
+export { Column } from "react-virtualized";
 
 const StyledTableContainer = styled(Box)(({ theme }) => ({
   ...theme.typography.body2,
@@ -27,13 +25,20 @@ const StyledTableContainer = styled(Box)(({ theme }) => ({
 }));
 
 export default function GameRecordTable({ columns }: { columns: TableColumnDef[] }) {
-  const { i18n } = useTranslation();
+  useTranslation();
   const data = useDataAdapter();
-  const scrollerProps = useScrollerProps();
-  const { isScrolling, onChildScroll, scrollTop, height, registerChild } = scrollerProps;
-  const rowGetter = useCallback(({ index }: Index) => data.getItem(index), [data]);
+  const [container, setContainer] = React.useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useLayoutEffect(() => {
+    if (!container) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [container]);
+  const rowGetter = useCallback(({ index }: { index: number }) => data.getItem(index), [data]);
   const getRowClassName = useCallback(
-    ({ index }: Index) => (index >= 0 ? clsx({ loading: !data.isItemLoaded(index), even: (index & 1) === 0 }) : ""),
+    ({ index }: { index: number }) =>
+      index >= 0 ? clsx({ loading: !data.isItemLoaded(index), even: (index & 1) === 0 }) : "",
     [data]
   );
   const noRowsRenderer = useCallback(() => (data.hasCount() ? null : <Loading />), [data]);
@@ -45,7 +50,6 @@ export default function GameRecordTable({ columns }: { columns: TableColumnDef[]
   useEffect(() => {
     triggerRelayout();
   }, [shouldTriggerLayout]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const memoColumns = useMemo(
     () =>
       columns
@@ -64,42 +68,27 @@ export default function GameRecordTable({ columns }: { columns: TableColumnDef[]
           }
           return x;
         }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      isMobile,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      i18n.language,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      ...columns.map((x) => x.key || x),
-    ]
+    [columns, isMobile]
   );
   if (data.hasCount() && !data.getCount()) {
     return <></>;
   }
   return (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    <StyledTableContainer ref={registerChild as any}>
-      <AutoSizer disableHeight>
-        {({ width }) => (
-          <Table
-            autoHeight
-            rowCount={data.getCount()}
-            rowGetter={rowGetter}
-            rowHeight={isMd ? 70 : !isMobile ? 140 : 100}
-            headerHeight={50}
-            width={width}
-            height={height}
-            isScrolling={isScrolling}
-            onScroll={onChildScroll}
-            scrollTop={scrollTop}
-            rowClassName={getRowClassName}
-            noRowsRenderer={noRowsRenderer}
-          >
-            {memoColumns}
-          </Table>
-        )}
-      </AutoSizer>
+    <StyledTableContainer ref={setContainer}>
+      {width > 0 && (
+        <Table
+          scrollElement="window"
+          rowCount={data.getCount()}
+          rowGetter={rowGetter}
+          rowHeight={isMd ? 70 : !isMobile ? 140 : 100}
+          headerHeight={50}
+          width={width}
+          rowClassName={getRowClassName}
+          noRowsRenderer={noRowsRenderer}
+        >
+          {memoColumns}
+        </Table>
+      )}
     </StyledTableContainer>
   );
 }

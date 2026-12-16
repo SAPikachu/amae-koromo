@@ -1,21 +1,18 @@
 {
-  "include": ["./src/**/*"],
+  "include": ["src", "vite.config.ts", "tests"],
   "compilerOptions": {
-    "allowSyntheticDefaultImports": true,
     "useUnknownInCatchVariables": false,
-    "moduleResolution": "node",
-    "target": "es2017",
+    "moduleResolution": "bundler",
+    "target": "es2022",
     "strict": true,
-    "allowJs": true,
     "skipLibCheck": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
     "module": "esnext",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "lib": ["dom", "es2015", "es2017", "DOM", "webworker"],
+    "types": ["vite/client", "node", "google.analytics"],
+    "lib": ["dom", "es2022", "webworker"],
     "noFallthroughCasesInSwitch": true
   }
 }

@@ -6,7 +6,7 @@ import {
   Theme,
   ThemeOptions,
   ThemeProvider as MaterialThemeProvider,
-} from "@mui/material";
+} from "@mui/material/styles";
 import { enUS, jaJP, koKR, Localization, zhCN } from "@mui/material/locale";
 import { deepmerge } from "@mui/utils";
 import { useTranslation } from "react-i18next";
@@ -56,16 +56,12 @@ const THEME: ThemeOptions = {
       defaultProps: {
         color: "info.main",
         underline: "hover",
-        ...({
-          component: LinkBehavior,
-        } as any), // eslint-disable-line @typescript-eslint/no-explicit-any
+        component: LinkBehavior,
       },
     },
     MuiListItemButton: {
       defaultProps: {
-        ...({
-          component: LinkBehavior,
-        } as any), // eslint-disable-line @typescript-eslint/no-explicit-any
+        component: LinkBehavior,
       },
     },
     MuiButtonBase: {
@@ -149,27 +145,6 @@ const THEME: ThemeOptions = {
         noSsr: true,
       },
     },
-    ...{
-      MuiCalendarPicker: {
-        styleOverrides: {
-          root: {
-            "& > div:first-child > [role=presentation] > .PrivatePickersFadeTransitionGroup-root:nth-child(2)": {
-              order: -1,
-              display: "flex",
-              div: {
-                margin: 0,
-              },
-              "&::after": {
-                display: "block",
-                content: "'-'",
-                marginLeft: "0.5rem",
-                marginRight: "0.5rem",
-              },
-            },
-          },
-        },
-      },
-    },
   },
 };
 
@@ -177,11 +152,28 @@ export function OverrideTheme({ theme, children }: { theme: ThemeOptions; childr
   const themeFunc = useMemo(() => (outerTheme: Theme) => deepmerge(outerTheme, theme), [theme]);
   return <MaterialThemeProvider theme={themeFunc}>{children}</MaterialThemeProvider>;
 }
+// Newer MUI skips 4px grid alignment at the largest breakpoint. Preserve
+// the original heading metrics so the following rows stay in place.
+function responsiveHeadings(theme: Theme) {
+  const variants = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
+  const result = responsiveFontSizes(theme, { variants: [...variants] });
+  for (const variant of variants) {
+    const { fontSize, lineHeight } = theme.typography[variant];
+    const grid = 4 / (Number(lineHeight) * theme.typography.htmlFontSize);
+    const size = Math.round(parseFloat(String(fontSize)) / grid) * grid;
+    result.typography[variant] = {
+      ...result.typography[variant],
+      [theme.breakpoints.up("lg")]: { fontSize: size.toFixed(4) + "rem" },
+    };
+  }
+  return result;
+}
+
 export default function RootThemeProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
   const theme = useMemo(
     () =>
-      responsiveFontSizes(
+      responsiveHeadings(
         createTheme(
           {
             ...THEME,
@@ -192,10 +184,7 @@ export default function RootThemeProvider({ children }: { children: ReactNode })
             },
           },
           LOCALES[i18n.language] || DEFAULT_LOCALE
-        ),
-        {
-          variants: ["h1", "h2", "h3", "h4", "h5", "h6"],
-        }
+        )
       ),
     [i18n.language]
   );

@@ -1,5 +1,7 @@
 import React, { ReactElement, ReactNode } from "react";
-import { Button, Menu, MenuItemProps, ButtonProps } from "@mui/material";
+import Button from "@mui/material/Button";
+import Menu from "@mui/material/Menu";
+import type { MenuItemProps, ButtonProps } from "@mui/material";
 
 export function MenuButton({
   label,
@@ -8,7 +10,7 @@ export function MenuButton({
 }: {
   label: ReactNode;
   children: ReactElement<MenuItemProps>[];
-} & ButtonProps) {
+} & Omit<ButtonProps, "children">) {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {

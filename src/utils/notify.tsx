@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
-import { Close } from "@mui/icons-material";
-import { IconButton } from "@mui/material";
+import Close from "@mui/icons-material/Close";
+import IconButton from "@mui/material/IconButton";
 import { useSnackbar, SnackbarMessage, OptionsObject, SnackbarKey } from "notistack";
 import { useEffect } from "react";
 

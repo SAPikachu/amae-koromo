@@ -1,6 +1,5 @@
-import { render } from "react-dom";
+import { createRoot } from "react-dom/client";
 
-import * as serviceWorker from "./serviceWorkerRegistration";
 import "./i18n";
 
 import "@fontsource/roboto/300.css";
@@ -9,7 +8,8 @@ import "@fontsource/roboto/400-italic.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
-import "./styles/styles.scss";
+import "react-virtualized/styles.css";
+import "./styles/styles.css";
 
 import App from "./components/app";
 
@@ -27,39 +27,13 @@ if (location.host === "amae-koromo.vercel.app") {
 }
 
 const rootElement = document.getElementById("root");
-render(
+createRoot(rootElement!).render(
   <SentryErrorBoundary>
     <Suspense fallback={<Loading />}>
       <App />
     </Suspense>
-  </SentryErrorBoundary>,
-  rootElement
+  </SentryErrorBoundary>
 );
-
-serviceWorker.register({
-  onControllerChange() {
-    window.location.reload();
-  },
-  onUpdate(registration) {
-    const waitingServiceWorker = registration.waiting || navigator.serviceWorker.controller;
-
-    if (waitingServiceWorker) {
-      if (waitingServiceWorker.state === "activated" || waitingServiceWorker.state === "activating") {
-        window.location.reload();
-        return;
-      }
-      waitingServiceWorker.addEventListener("statechange", (event) => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const state = (event.target as any)?.state;
-        if (state === "activated" || state === "activating") {
-          window.location.reload();
-        }
-      });
-      waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
-      window.location.reload();
-    }
-  },
-});
 
 const statusPageScript = document.createElement("script");
 statusPageScript.async = true;

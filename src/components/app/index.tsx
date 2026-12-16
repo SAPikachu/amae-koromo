@@ -1,6 +1,4 @@
-import { BrowserRouter as Router } from "react-router-dom";
-import Loadable from "../misc/customizedLoadable";
-import Scroller from "../misc/scroller";
+import { BrowserRouter as Router } from "react-router";
 
 import { Container } from "../layout";
 import { AppHeader } from "./appHeader";
@@ -11,71 +9,71 @@ import Tracker from "../misc/tracker";
 import Conf from "../../utils/conf";
 import { useTranslation } from "react-i18next";
 
-import "./theme";
 import RootThemeProvider from "./theme";
-import { CssBaseline } from "@mui/material";
-import AdapterDayJs from "@mui/lab/AdapterDayjs";
-import LocalizationProvider from "@mui/lab/LocalizationProvider";
+import CssBaseline from "@mui/material/CssBaseline";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { zhCN, enUS, jaJP, koKR } from "@mui/x-date-pickers/locales";
 import { SnackbarProvider } from "notistack";
 import { RegisterSnackbarProvider } from "../../utils/notify";
-import { FC } from "react";
+import { PropsWithChildren } from "react";
 import StarPlayerProvider from "../playerDetails/star/starPlayerProvider";
 import { Routes } from "./routes";
 import GameLinkActionsProvider from "../gameRecords/gameLinkActions";
 
-const Helmet = Loadable({
-  loader: () => import("react-helmet"),
-  loading: () => <></>,
-});
-const LP: FC = ({ children }) => (
-  <LocalizationProvider
-    dateAdapter={AdapterDayJs}
-    dateFormats={{
-      month: "MM",
-      monthShort: "MM",
-      monthAndDate: "MM-DD",
-      shortDate: "MM-DD",
-      monthAndYear: "YYYY-MM",
-      fullDate: "YYYY-MM-DD",
-      keyboardDate: "YYYY-MM-DD",
-      fullTime: "HH:mm",
-    }}
-  >
-    {children}
-  </LocalizationProvider>
-);
+const pickerLocales = { en: enUS, ja: jaJP, ko: koKR, "zh-hans": zhCN };
 
-const Providers: FC = ({ children }) => (
+function DateLocalization({ children }: PropsWithChildren) {
+  const { i18n } = useTranslation();
+  const locale = pickerLocales[i18n.language as keyof typeof pickerLocales] || zhCN;
+  return (
+    <LocalizationProvider
+      localeText={locale.components.MuiLocalizationProvider.defaultProps.localeText}
+      dateAdapter={AdapterDayjs}
+      dateFormats={{
+        month: "MM",
+        monthShort: "MM",
+        shortDate: "MM-DD",
+        fullDate: "YYYY-MM-DD",
+        keyboardDate: "YYYY-MM-DD",
+        fullTime24h: "HH:mm",
+      }}
+    >
+      {children}
+    </LocalizationProvider>
+  );
+}
+
+const Providers = ({ children }: PropsWithChildren) => (
   <RootThemeProvider>
     <SnackbarProvider maxSnack={3}>
-      <LP>
+      <DateLocalization>
         <StarPlayerProvider>{children}</StarPlayerProvider>
-      </LP>
+      </DateLocalization>
     </SnackbarProvider>
   </RootThemeProvider>
 );
 
 function App() {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   return (
     <Providers>
       <RegisterSnackbarProvider />
       <CssBaseline />
       <div className={"lang-" + i18n.language}>
         <Router>
-          <Helmet defaultTitle={t(Conf.siteTitle)} titleTemplate={`%s | ${t(Conf.siteTitle)}`} />
           <CanonicalLink />
           <Tracker />
           <Navbar />
           <MaintenanceHandler>
-            <Scroller>
+            <>
               {Conf.showTopNotice ? <AppHeader /> : <></>}
               <Container>
                 <GameLinkActionsProvider>
                   <Routes />
                 </GameLinkActionsProvider>
               </Container>
-            </Scroller>
+            </>
           </MaintenanceHandler>
         </Router>
       </div>

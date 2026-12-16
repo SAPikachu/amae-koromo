@@ -1,22 +1,23 @@
 import React, { ReactNode, useEffect, useMemo } from "react";
-import Helmet from "react-helmet";
+import { PageTitle } from "../misc/canonicalLink";
 import { DataProvider } from "../../data/source/records/provider";
 import { DataAdapterProviderCustom } from "../gameRecords/dataAdapterProvider";
 import GameRecordTable, { Column } from "../gameRecords/table";
 import { COLUMN_PLAYERS, COLUMN_FULLTIME, makeColumn } from "../gameRecords/columns";
 import { GameRecord, FanStatEntryList, HighlightEvent, GameRecordWithEvent } from "../../data/types";
-import { TableCellProps } from "react-virtualized/dist/es/Table";
+import { TableCellProps } from "react-virtualized";
 import { sum } from "../../utils";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "../../i18n";
 import { ModelModeProvider, ModelModeSelector, useModel } from "../modeModel";
 import Conf from "../../utils/conf";
-import { Box, Tooltip } from "@mui/material";
+import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
 
 const t = i18n.t.bind(i18n);
 
 const EventInfo = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
-  <Tooltip title={<Box whiteSpace="pre">{title}</Box>} arrow placement="right">
+  <Tooltip title={<Box sx={{ whiteSpace: "pre" }}>{title}</Box>} arrow placement="right">
     <Box>{children}</Box>
   </Tooltip>
 );
@@ -111,7 +112,7 @@ export default function RecentHighlight() {
   const { t } = useTranslation();
   return (
     <>
-      <Helmet title={t("最近役满")} />
+      <PageTitle title={t("最近役满")} />
       <ModelModeProvider>
         <ModelModeSelector />
         <RecentHighlightInner />

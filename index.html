@@ -7,24 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="robots" content="noai, noimageai" />
     <meta name="theme-color" content="#000000" />
-    <!--
-      manifest.json provides metadata used when your web app is added to the
-      homescreen on Android. See https://developers.google.com/web/fundamentals/engage-and-retain/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/favicon2/manifest.json" />
-    <link rel="shortcut icon" href="%PUBLIC_URL%/favicon2/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/favicon2/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon2/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="%PUBLIC_URL%/favicon2/favicon-16x16.png" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
+    <link rel="manifest" href="%BASE_URL%favicon2/manifest.json" />
+    <link rel="shortcut icon" href="%BASE_URL%favicon2/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%favicon2/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%favicon2/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%favicon2/favicon-16x16.png" />
     <title>雀魂牌谱屋</title>
     <style type="text/css">
       .page-loading {
@@ -58,7 +45,7 @@
       }
     </style>
     <meta name="google-site-verification" content="Pl474Y0s7H_p4UmS8cGPVL6jG9fXWsUtwj7ePgobt7Q" />
-    <link rel="canonical" href="https://amae-koromo.sapk.ch/" data-react-helmet="true" />
+    <link rel="canonical" href="https://amae-koromo.sapk.ch/" />
   </head>
 
   <body>
@@ -68,15 +55,6 @@
         <div class="spinner-border" role="status" aria-label="Loading"></div>
       </div>
     </div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
+    <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>

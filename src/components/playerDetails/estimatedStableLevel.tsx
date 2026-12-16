@@ -5,7 +5,7 @@ import StatItem from "./statItem";
 import Conf from "../../utils/conf";
 import { useTranslation } from "react-i18next";
 import { formatFixed3 } from "../../utils";
-import { Box } from "@mui/material";
+import Box from "@mui/material/Box";
 
 const ENABLED_MODES = [
   GameMode.玉,
@@ -75,7 +75,7 @@ export default function EstimatedStableLevel({ metadata }: { metadata: PlayerMet
             )}`}
           </Box>
         }
-        valueProps={notEnoughData ? { fontStyle: "italic", fontWeight: 300, sx: { opacity: 0.5 } } : {}}
+        valueProps={notEnoughData ? { sx: { fontStyle: "italic", fontWeight: 300, opacity: 0.5 } } : {}}
       >
         <span>
           {PlayerMetadata.estimateStableLevel2(metadata, mode)}
@@ -88,7 +88,7 @@ export default function EstimatedStableLevel({ metadata }: { metadata: PlayerMet
           changeLevelMsg,
           modeL,
         })}${notEnoughData ? t("（数据量不足，计算结果可能有较大偏差）") : ""}`}
-        valueProps={notEnoughData ? { fontStyle: "italic", fontWeight: 300, sx: { opacity: 0.5 } } : {}}
+        valueProps={notEnoughData ? { sx: { fontStyle: "italic", fontWeight: 300, opacity: 0.5 } } : {}}
       >
         <span>
           {level.isKonten() && level.isAllowedMode(mode)

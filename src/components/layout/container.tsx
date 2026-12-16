@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 
-import { Container as MuiContainer, Typography } from "@mui/material";
+import MuiContainer from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
 
 export const Container = ({ title = undefined, children = undefined as ReactNode }) => (
   <MuiContainer sx={{ my: 5 }}>

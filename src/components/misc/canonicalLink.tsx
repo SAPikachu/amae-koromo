@@ -1,13 +1,25 @@
-import React from "react";
-import { Helmet } from "react-helmet";
+import { useLayoutEffect } from "react";
 import { useLocation } from "react-router";
+import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
 
+export function PageTitle({ title }: { title: string }) {
+  const { t } = useTranslation();
+  useLayoutEffect(() => {
+    const siteTitle = t(Conf.siteTitle);
+    document.title = title ? `${title} | ${siteTitle}` : siteTitle;
+    return () => {
+      document.title = siteTitle;
+    };
+  }, [t, title]);
+  return null;
+}
+
 export default function CanonicalLink() {
-  const loc = useLocation();
-  return (
-    <Helmet>
-      <link rel="canonical" href={`https://${Conf.canonicalDomain}${loc.pathname}`} />
-    </Helmet>
-  );
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (link) link.href = `https://${Conf.canonicalDomain}${pathname}`;
+  }, [pathname]);
+  return <PageTitle title="" />;
 }

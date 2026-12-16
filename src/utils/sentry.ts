@@ -1,7 +1,7 @@
-import * as Sentry from "@sentry/react";
+import { ErrorBoundary, init, setUser } from "@sentry/react";
 import { v4 as uuidv4 } from "uuid";
 
-if (process.env.REACT_APP_SENTRY_DSN) {
+if (import.meta.env.REACT_APP_SENTRY_DSN) {
   const ignoredFunctions = new Set([
     "is_mark_able_element",
     "findParentClickTag",
@@ -9,9 +9,9 @@ if (process.env.REACT_APP_SENTRY_DSN) {
     "check_swipe_element",
     "eval",
   ]);
-  Sentry.init({
-    dsn: process.env.REACT_APP_SENTRY_DSN,
-    release: process.env.REACT_APP_RELEASE || "unknown",
+  init({
+    dsn: import.meta.env.REACT_APP_SENTRY_DSN,
+    release: import.meta.env.REACT_APP_RELEASE || "unknown",
     ignoreErrors: [
       "this.hostIndex.push is not a function",
       "undefined is not an object (evaluating 't.uv')",
@@ -31,15 +31,14 @@ if (process.env.REACT_APP_SENTRY_DSN) {
       "this.excludedTags.length",
     ],
     denyUrls: [/^chrome-extension:\/\//i, /^moz-extension:\/\//i, /^safari-extension:\/\//i, /^file:\/\//i],
-    autoSessionTracking: true,
     beforeSend: (event, hint) => {
       if (event?.exception?.values?.[0]?.stacktrace?.frames?.some((x) => ignoredFunctions.has(x?.function || ""))) {
         return null;
       }
       if (
         hint?.originalException &&
-        typeof hint.originalException !== "string" &&
-        /Loading chunk \d+ failed after \d+ retries/.test(hint.originalException.message)
+        hint.originalException instanceof Error &&
+        /Loading chunk \S+ failed after \d+ retries/.test(hint.originalException.message)
       ) {
         event.fingerprint = ["ChunkLoadError"];
       }
@@ -54,14 +53,12 @@ if (process.env.REACT_APP_SENTRY_DSN) {
       sessionStorage.setItem("sentryUserId", sentryUserId);
       localStorage.setItem("sentryUserId", sentryUserId);
     }
-  } catch (e) {
+  } catch {
     // Ignore
   }
   if (sentryUserId) {
-    Sentry.setUser({ id: sentryUserId });
+    setUser({ id: sentryUserId });
   }
 }
 
-export const SentryErrorBoundary = Sentry.ErrorBoundary;
-
-export default Sentry;
+export { ErrorBoundary as SentryErrorBoundary };

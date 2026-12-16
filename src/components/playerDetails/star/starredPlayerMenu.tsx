@@ -1,10 +1,13 @@
-import { Box, Grow, MenuItem } from "@mui/material";
+import Box from "@mui/material/Box";
+import Grow from "@mui/material/Grow";
+import MenuItem from "@mui/material/MenuItem";
 import { TransitionGroup } from "react-transition-group";
 import React from "react";
 import { MenuButton } from "../../misc/menuButton";
 import { generatePlayerPathById } from "../../gameRecords/routeUtils";
 import { useStarPlayer } from "./starPlayerProvider";
-import { ArrowDropDown, Star } from "@mui/icons-material";
+import ArrowDropDown from "@mui/icons-material/ArrowDropDown";
+import Star from "@mui/icons-material/Star";
 import { Level } from "../../../data/types";
 import { LinkBehavior } from "../../misc/linkBehavior";
 import { useTranslation } from "react-i18next";

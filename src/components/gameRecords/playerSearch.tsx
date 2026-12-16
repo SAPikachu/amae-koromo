@@ -3,10 +3,12 @@ import { useEffect, useState, useMemo } from "react";
 
 import { LevelWithDelta, Level, getAccountZone } from "../../data/types";
 import { searchPlayer, PlayerSearchResult } from "../../data/source/misc";
-import { Redirect } from "react-router-dom";
+import { Navigate } from "react-router";
 import { generatePlayerPathById } from "./routeUtils";
 import { useTranslation } from "react-i18next";
-import { Autocomplete, CircularProgress, TextField } from "@mui/material";
+import Autocomplete from "@mui/material/Autocomplete";
+import CircularProgress from "@mui/material/CircularProgress";
+import TextField from "@mui/material/TextField";
 import { networkError } from "../../utils/notify";
 import Conf, { CONFIGURATIONS } from "../../utils/conf";
 import Loading from "../misc/loading";
@@ -133,13 +135,15 @@ export function PlayerSearch() {
       }
     };
   }, [searchText, isLoading]);
-  if (selectedItem) {
-    const crossSiteConf = getCrossSiteConf(selectedItem);
-    if (crossSiteConf) {
-      location.href = `https://${crossSiteConf.canonicalDomain}${generatePlayerPathById(selectedItem.id)}`;
-      return <Loading />;
+  const crossSite = selectedItem && getCrossSiteConf(selectedItem);
+  useEffect(() => {
+    if (crossSite && selectedItem) {
+      location.assign(`https://${crossSite.canonicalDomain}${generatePlayerPathById(selectedItem.id)}`);
     }
-    return <Redirect to={generatePlayerPathById(selectedItem.id)} push />;
+  }, [crossSite, selectedItem]);
+  if (crossSite) return <Loading />;
+  if (selectedItem) {
+    return <Navigate to={generatePlayerPathById(selectedItem.id)} />;
   }
   return (
     <Autocomplete
@@ -175,11 +179,14 @@ export function PlayerSearch() {
         <TextField
           {...params}
           label={t("名字")}
-          InputProps={{
-            ...params.InputProps,
-            endAdornment: (
-              <React.Fragment>{isLoading ? <CircularProgress color="inherit" size={20} /> : null}</React.Fragment>
-            ),
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              endAdornment: (
+                <React.Fragment>{isLoading ? <CircularProgress color="inherit" size={20} /> : null}</React.Fragment>
+              ),
+            },
           }}
         />
       )}

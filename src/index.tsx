@@ -1,45 +1,52 @@
-/* eslint-disable */
-// @ts-nocheck
-window.__loadGa = function () {
-  if (window.ga) {
-    return ga;
+import * as serviceWorker from "./serviceWorkerRegistration";
+import { retryChunk } from "./utils/retryChunk";
+
+declare global {
+  interface Window {
+    dataLayer: IArguments[];
+    GoogleAnalyticsObject: string;
   }
-  window.dataLayer = window.dataLayer || [];
-  function gtag() {
-    dataLayer.push(arguments);
+}
+
+function loadScript(src: string) {
+  const script = document.createElement("script");
+  script.src = src;
+  script.async = true;
+  document.head.appendChild(script);
+}
+
+window.__loadGa = function () {
+  if (window.ga) return window.ga;
+
+  window.dataLayer ??= [];
+  function gtag(..._args: unknown[]) {
+    window.dataLayer.push(arguments);
   }
   gtag("js", new Date());
   gtag("config", "G-3M94EBS8XE");
-  const gtagElement = document.createElement("script");
-  gtagElement.src = "https://www.googletagmanager.com/gtag/js?id=G-3M94EBS8XE";
-  gtagElement.async = true;
-  document.head.appendChild(gtagElement);
+  loadScript("https://www.googletagmanager.com/gtag/js?id=G-3M94EBS8XE");
 
-  (function (i, s, o, g, r, a, m) {
-    i["GoogleAnalyticsObject"] = r;
-    (i[r] =
-      i[r] ||
-      function () {
-        (i[r].q = i[r].q || []).push(arguments);
-      }),
-      (i[r].l = 1 * new Date());
-    (a = s.createElement(o)), (m = s.getElementsByTagName(o)[0]);
-    a.async = 1;
-    a.src = g;
-    m.parentNode.insertBefore(a, m);
-  })(window, document, "script", "https://www.google-analytics.com/analytics.js", "ga");
-
+  window.GoogleAnalyticsObject = "ga";
+  const ga = Object.assign(
+    function (..._args: unknown[]) {
+      ga.q.push(arguments);
+    },
+    { q: [] as IArguments[], l: Date.now() }
+  );
+  window.ga = ga as UniversalAnalytics.ga;
+  loadScript("https://www.google-analytics.com/analytics.js");
   ga("create", "UA-155269742-1", "auto");
-  return ga;
+  return window.ga;
 };
-/* eslint-enable */
 
-const init = () => import(/* webpackMode: "eager" */ "./bootstrap");
+if (import.meta.env.PROD) {
+  window.retryChunk = retryChunk;
+  serviceWorker.register();
+}
+const init = () => import("./bootstrap");
 
 if (!Object.values || !window.URLSearchParams || !window.fetch || !window.Set) {
-  import(/* webpackMode: "lazy" */ "./utils/polyfill").then(init);
+  import("./utils/polyfill").then(init);
 } else {
   init();
 }
-
-export {};

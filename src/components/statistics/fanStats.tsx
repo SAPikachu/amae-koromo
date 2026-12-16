@@ -8,7 +8,14 @@ import { FanStatEntry, FanStats, GameMode, modeLabelNonTranslated } from "../../
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
-import { Grid, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import Grid from "@mui/material/Grid";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
 
 const SORTERS: (undefined | ((a: FanStatEntry, b: FanStatEntry) => number))[] = [
   undefined,
@@ -41,16 +48,16 @@ export default function FanStatsView() {
   }
   return (
     <>
-      <Grid container spacing={2} rowSpacing={3} mt={2}>
+      <Grid sx={{ mt: 5 }} container spacing={2} rowSpacing={3}>
         {Object.entries(sortedData)
           .map(([modeId, value]) => [parseInt(modeId, 10) as GameMode, value] as [GameMode, typeof value])
           .sort(([id1], [id2]) => Conf.availableModes.indexOf(id1) - Conf.availableModes.indexOf(id2))
           .map(([mode, value]) => (
-            <Grid item lg={4} md={6} xs={12} key={mode}>
-              <Typography variant="h5" textAlign="center">
+            <Grid size={{ lg: 4, md: 6, xs: 12 }} key={mode}>
+              <Typography sx={{ textAlign: "center" }} variant="h5">
                 {t(modeLabelNonTranslated(mode))}
               </Typography>
-              <Typography textAlign="center" mt={1}>
+              <Typography sx={{ textAlign: "center", mt: 1 }}>
                 {t("记录和出局数：")}
                 {value.count}
               </Typography>

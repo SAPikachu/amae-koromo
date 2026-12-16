@@ -1,9 +1,8 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import dayjs from "dayjs";
 import Conf from "../../utils/conf";
 import { savePreference } from "../../utils/preference";
-import capWasm from "@cap.js/wasm/browser/cap_wasm_bg.wasm";
-import capHashWx from "@cap.js/wasm/browser/hashwx.wasm";
+import capWasm from "@cap.js/wasm/browser/cap_wasm_bg.wasm?url";
+import capHashWx from "@cap.js/wasm/browser/hashwx.wasm?url";
 
 import type Cap from "cap-widget";
 
@@ -25,11 +24,9 @@ export function setMaintenanceHandler(handler: (msg: string) => void) {
 
 export const getApiPrefix = () => selectedMirror + Conf.apiSuffix;
 
-const CAP_ENABLED = !!process.env.REACT_APP_CAP_API_ENDPOINT;
+const CAP_ENABLED = !!import.meta.env.REACT_APP_CAP_API_ENDPOINT;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 (window as any).CAP_CUSTOM_WASM_URL = capWasm;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 (window as any).CAP_CUSTOM_HASHWX_URL = capHashWx;
 
 let capToken = "";
@@ -46,12 +43,12 @@ const _refreshCapToken: () => Promise<string> = (() => {
       return "";
     }
     const capEndpoint = new URL(
-      process.env.REACT_APP_CAP_API_ENDPOINT || "https://example.com/cap",
+      import.meta.env.REACT_APP_CAP_API_ENDPOINT || "https://example.com/cap",
       selectedMirror || location.href,
     ).toString();
+    // solve() can return the token the API just rejected until the widget is reset.
+    cap?.reset();
     if (capEndpoint !== lastCapEndpoint) {
-      cap?.reset();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (cap?.widget as any)?.cleanup?.();
       cap?.widget?.remove?.();
       cap = null;

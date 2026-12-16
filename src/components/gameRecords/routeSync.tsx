@@ -1,7 +1,7 @@
-import React from "react";
+import type { parseRecordPath } from "./routeUtils";
 import dayjs from "dayjs";
 
-import { useParams, useLocation, Redirect } from "react-router";
+import { useLocation, Navigate } from "react-router";
 import { Model, useOnRouteModelUpdated } from "./model";
 import { useEffect } from "react";
 import { scrollToTop, triggerRelayout } from "../../utils/index";
@@ -28,8 +28,7 @@ type PlayerRouteParams = {
 function parseOptionalDate<T>(
   s: string | null | undefined,
   defaultValue: T,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  postprocess = (d: dayjs.Dayjs, isPrecise: boolean) => d
+  postprocess: (date: dayjs.Dayjs, precise: boolean) => dayjs.Dayjs = (date) => date
 ): dayjs.Dayjs | T {
   if (!s) {
     return defaultValue;
@@ -84,31 +83,30 @@ const ModelBuilders = {
   },
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function RouteSync({ view }: { view: keyof typeof ModelBuilders }): React.FunctionComponentElement<any> {
+export function RouteSync(route: NonNullable<ReturnType<typeof parseRecordPath>>) {
   useEffect(() => {
     triggerRelayout();
     scrollToTop();
     return scrollToTop;
   }, []);
   const onRouteModelUpdated = useOnRouteModelUpdated();
-  const params = useParams();
-  const location = useLocation();
-  const query = new URLSearchParams(location.search);
-  Object.assign(params, {
-    rank: query.get("rank"),
-    kontenOnly: query.get("kontenOnly"),
-    limit: query.get("limit"),
-  });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const modelResult = ModelBuilders[view](params as any);
+  const query = new URLSearchParams(useLocation().search);
+  const modelResult =
+    route.view === "player"
+      ? ModelBuilders.player({
+          ...route.params,
+          rank: query.get("rank") || undefined,
+          kontenOnly: query.get("kontenOnly") || undefined,
+          limit: query.get("limit") || undefined,
+        })
+      : ModelBuilders.listing(route.params);
   useEffect(() => {
     if (typeof modelResult !== "string") {
       onRouteModelUpdated(modelResult);
     }
   }, [modelResult, onRouteModelUpdated]);
   if (typeof modelResult === "string") {
-    return <Redirect to={modelResult} />;
+    return <Navigate replace to={modelResult} />;
   }
   return <></>;
 }

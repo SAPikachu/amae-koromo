@@ -1,15 +1,13 @@
 import React, { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import {
-  Checkbox,
-  FormControl,
-  FormControlLabel,
-  FormGroup,
-  FormLabel,
-  Radio,
-  RadioGroup as MuiRadioGroup,
-} from "@mui/material";
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormGroup from "@mui/material/FormGroup";
+import FormLabel from "@mui/material/FormLabel";
+import Radio from "@mui/material/Radio";
+import MuiRadioGroup from "@mui/material/RadioGroup";
 
 export interface CheckboxItem<T> {
   key: string;
@@ -28,7 +26,6 @@ type GroupParams<T> = {
 function InternalRadioGroup<T>({
   items = [],
   selectedItems = null,
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
   onChange = () => {},
   i18nNamespace = undefined,
 }: GroupParams<T>) {
@@ -57,12 +54,7 @@ function InternalRadioGroup<T>({
   return (
     <MuiRadioGroup value={selectedItemKey || null} onChange={handleChange} row>
       {items.map((x) => (
-        <FormControlLabel
-          key={x.key}
-          value={x.key}
-          label={t(x.label || x.label).toString()}
-          control={<Radio size="small" />}
-        />
+        <FormControlLabel key={x.key} value={x.key} label={t(x.label).toString()} control={<Radio size="small" />} />
       ))}
     </MuiRadioGroup>
   );
@@ -70,7 +62,6 @@ function InternalRadioGroup<T>({
 function InternalCheckboxGroup<T>({
   items = [],
   selectedItems = null,
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
   onChange = () => {},
   i18nNamespace = undefined,
 }: GroupParams<T>) {
@@ -154,7 +145,6 @@ export function CheckboxGroup<T>(
     type: "checkbox",
     items: [],
     selectedItems: null,
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
     onChange: () => {},
     i18nNamespace: undefined,
     label: "",

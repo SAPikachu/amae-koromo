@@ -3,7 +3,7 @@ import { GameRecord, PlayerRecord } from "../../../data/types";
 import Loadable from "../../misc/customizedLoadable";
 
 const ActionsDialog = Loadable({
-  loader: () => import(/* webpackMode: "lazy" */ /* webpackFetchPriority: "low" */ "./dialog"),
+  loader: () => import("./dialog"),
   loading: () => <></>,
 });
 
@@ -16,7 +16,7 @@ const Context = React.createContext<{ open: (player: PlayerRecord, game: GameRec
 export const useGameLinkActions = () => React.useContext(Context);
 
 const GameLinkActionsProvider = ({ children }: { children: ReactNode }) => {
-  const [info, setInfo] = useState<{ player: PlayerRecord; game: GameRecord } | null>(null);
+  const [info, setInfo] = useState<{ player: PlayerRecord; game: GameRecord } | null>();
   const { player, game } = info || {};
   const open = useCallback(
     (player: PlayerRecord, game: GameRecord) => {
@@ -28,7 +28,7 @@ const GameLinkActionsProvider = ({ children }: { children: ReactNode }) => {
   const value = useMemo(() => ({ open }), [open]);
   return (
     <Context.Provider value={value}>
-      <ActionsDialog player={player} game={game} onClose={close} />
+      {info !== undefined && <ActionsDialog player={player} game={game} onClose={close} />}
       {children}
     </Context.Provider>
   );

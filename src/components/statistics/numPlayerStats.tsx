@@ -1,4 +1,10 @@
-import { Box, Grid, Table, TableBody, TableCell, TableRow, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import Grid from "@mui/material/Grid";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getLevelStatistics } from "../../data/source/misc";
@@ -30,7 +36,6 @@ function groupData(
         .get(key)
         ?.map((x) => x[2])
         .reduce((a, b) => a + b, 0) || 0,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     label: getLabel(map.get(key)![0]!),
     key,
   }));
@@ -41,7 +46,7 @@ function groupData(
     percent: formatPercent(x.value / total),
     innerLabel: x.label.replace(
       /\{\{(\w+)\}\}/g,
-      (_, key) => ({ value: x.value, percentage: formatPercent(x.value / total) }[key as string] as string)
+      (_, key) => ({ value: x.value, percentage: formatPercent(x.value / total) })[key as string] as string
     ),
   }));
 }
@@ -60,7 +65,7 @@ export default function NumPlayerStats() {
         : [],
     [data]
   );
-  const [selectedServer, setSelectedServer] = useState(null as null | typeof serverStats[0]);
+  const [selectedServer, setSelectedServer] = useState(null as null | (typeof serverStats)[0]);
   const levelStats = useMemo(() => {
     if (!data) {
       return [];
@@ -88,21 +93,21 @@ export default function NumPlayerStats() {
   }
   const total = levelStats.reduce((a, b) => a + b.value, 0);
   return (
-    <Grid container mt={4}>
-      <Grid item xs={12} lg overflow="hidden">
-        <Typography variant="h5" textAlign="center">
+    <Grid sx={{ mt: 4 }} container>
+      <Grid size={{ xs: 12, lg: "grow" }} sx={{ overflow: "hidden" }}>
+        <Typography sx={{ textAlign: "center" }} variant="h5">
           {t("按服务器")}
         </Typography>
-        <Box maxWidth={576} marginX="auto" my={3}>
+        <Box sx={{ maxWidth: 576, my: 3, mx: "auto" }}>
           <SimplePieChart onSelect={setSelectedServer} pieProps={{ outerRadius: "95%" }} items={serverStats} />
         </Box>
       </Grid>
-      <Grid item xs={12} lg overflow="hidden">
-        <Typography variant="h5" textAlign="center">
+      <Grid size={{ xs: 12, lg: "grow" }} sx={{ overflow: "hidden" }}>
+        <Typography sx={{ textAlign: "center" }} variant="h5">
           {t("按等级")}
         </Typography>
-        <Box mt={4}>
-          <Table sx={{ "td:not(:first-child)": { textAlign: "right" } }}>
+        <Box sx={{ mt: 4 }}>
+          <Table sx={{ "td:not(:first-of-type)": { textAlign: "right" } }}>
             <TableBody>
               {levelStats.map((x) => (
                 <TableRow key={x.innerLabel}>

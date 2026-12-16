@@ -8,7 +8,7 @@ import dayjs from "dayjs";
 import { ModeSelector } from "./modeSelector";
 import Conf from "../../utils/conf";
 import { GameMode } from "../../data/types";
-import { Box } from "@mui/material";
+import Box from "@mui/material/Box";
 
 const DEFAULT_DATE = dayjs().startOf("day");
 
@@ -27,7 +27,7 @@ export function FilterPanel() {
     <>
       <DatePicker fullWidth label={t("日期")} min={Conf.dateMin} date={model.date || DEFAULT_DATE} onChange={setDate} />
       {Conf.availableModes.length > 1 && (
-        <Box mt={1}>
+        <Box sx={{ mt: 1 }}>
           <ModeSelector mode={model.selectedMode ? [model.selectedMode] : []} onChange={setMode} />
         </Box>
       )}

@@ -7,19 +7,16 @@ import { GameMode, LevelWithDelta } from "../../data/types";
 import { useModel, ModelModeSelector, ModelModeProvider } from "../modeModel";
 import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
-import {
-  Box,
-  Grid,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow,
-  Typography,
-  Link,
-  TypographyProps,
-  GridProps,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Grid from "@mui/material/Grid";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+import Link from "@mui/material/Link";
+import type { TypographyProps, GridProps } from "@mui/material";
 import { useState } from "react";
 import { CheckboxGroup } from "../form";
 
@@ -44,7 +41,7 @@ function RankingTable({ rows = [] as DeltaRankingItem[] }) {
   );
 }
 
-const Title = (props: TypographyProps) => <Typography mb={1} textAlign="center" {...props} sx={{}} />;
+const Title = (props: TypographyProps) => <Typography {...props} sx={{ mb: 1, textAlign: "center" }} />;
 const GridContainer = (props: GridProps) => <Grid container spacing={2} rowSpacing={3} {...props} />;
 
 function DeltaRankingInner() {
@@ -80,20 +77,20 @@ function DeltaRankingInner() {
           setSelectedTimeSpan(newItems[0].value);
         }}
       />
-      <Box visibility={data ? "visible" : "hidden"} mb={2}>
+      <Box sx={{ visibility: data ? "visible" : "hidden", mb: 2 }}>
         <ModelModeSelector type="checkbox" availableModes={availableModes} allowedCombinations={[availableModes]} />
       </Box>
       {data ? (
         <GridContainer>
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Title variant="h5">{t("苦主榜")}</Title>
             <RankingTable rows={data[modeKey].bottom} />
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Title variant="h5">{t("汪汪榜")}</Title>
             <RankingTable rows={data[modeKey].top} />
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Title variant="h5">{t("劳模榜")}</Title>
             <RankingTable rows={data[modeKey].num_games} />
           </Grid>

@@ -1,15 +1,15 @@
-/* eslint-disable @typescript-eslint/indent */
+import clsx from "clsx";
 import {
   ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
+  Curve,
   LabelList,
   LabelProps,
   ResponsiveContainerProps,
   PieProps,
 } from "recharts";
-import { PolarViewBox } from "recharts/src/util/types";
 import { useEffect, useMemo, useState } from "react";
 
 const DEFAULT_COLORS = ["#003f5c", "#7a5195", "#ef5675", "#ffa600"];
@@ -36,7 +36,8 @@ const renderCustomizedLabelFactory =
       return null;
     }
     const lines = value.toString().trim().split("\n");
-    const { cx, cy, outerRadius, startAngle, endAngle } = props.viewBox as Required<PolarViewBox>;
+    if (!props.viewBox || !("cx" in props.viewBox)) return null;
+    const { cx, cy, outerRadius, startAngle, endAngle } = props.viewBox;
     const labelAngle = startAngle + getDeltaAngle(startAngle, endAngle) / 2;
     const { x, y } = polarToCartesian(cx, cy, outerRadius / 2, labelAngle);
     const yStart = y - (lines.length - 1) * (lineHeight / 2);
@@ -73,12 +74,6 @@ function defaultInnerLabel<T extends PieChartItem>(item: T) {
 function defaultOuterLabel<T extends PieChartItem>(item: T) {
   return item.outerLabel || "";
 }
-function labelLine<T extends PieChartItem>(item: T) {
-  if (!item.outerLabel) {
-    return null;
-  }
-  return Pie.renderLabelLineItem(true, item);
-}
 
 export default function SimplePieChart<T extends PieChartItem>({
   items,
@@ -105,11 +100,9 @@ export default function SimplePieChart<T extends PieChartItem>({
   aspect?: number;
   pieProps?: Partial<PieProps>;
   onSelect?: ((item: T | null) => void) | undefined;
-} & Partial<ResponsiveContainerProps>) {
-  const [activeIndex, setActiveIndex] = useState(null as number | null);
-  useEffect(() => {
-    setActiveIndex(null);
-  }, [items]);
+} & Partial<Omit<ResponsiveContainerProps, "onSelect">>) {
+  const [selection, setSelection] = useState<T | null>(null);
+  const activeIndex = selection && items.includes(selection) ? items.indexOf(selection) : null;
   useEffect(() => {
     if (!onSelect) {
       return;
@@ -118,52 +111,67 @@ export default function SimplePieChart<T extends PieChartItem>({
   }, [onSelect, activeIndex, items]);
   const cells = useMemo(
     () =>
-      Array(items.length)
-        .fill(0)
-        .map((_, index) => (
-          <Cell
-            {...(activeIndex === index ? { className: "selectable active" } : {})}
-            fill={colors[index % colors.length]}
-            fillOpacity={1}
-            key={`cell-${index}`}
-            onClick={onSelect ? () => setActiveIndex(index === activeIndex ? null : index) : undefined}
-          />
-        )),
-    [items.length, colors, activeIndex, onSelect]
+      items.map((_, index) => (
+        <Cell
+          className={clsx({ selectable: !!onSelect, active: activeIndex === index })}
+          fill={colors[index % colors.length]}
+          fillOpacity={1}
+          key={`cell-${index}`}
+          onClick={onSelect ? () => setSelection(index === activeIndex ? null : items[index]) : undefined}
+        />
+      )),
+    [items, colors, activeIndex, onSelect]
   );
   const renderCustomizedLabel = useMemo(
     () => renderCustomizedLabelFactory({ lineHeight: innerLabelLineHeight, innerLabelFontSize }),
     [innerLabelLineHeight, innerLabelFontSize]
   );
-  const wrappedOuterLabel = useMemo(() => {
-    const ret = (item: T) => outerLabel(item);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (ret as any).offsetRadius = outerLabelOffset;
-    return ret;
-  }, [outerLabel, outerLabelOffset]);
+  const offset = outerLabelOffset || 20;
+  const labelPoint = (entry: { cx: number; cy: number; outerRadius: number; midAngle?: number }) =>
+    polarToCartesian(entry.cx, entry.cy, entry.outerRadius + offset, entry.midAngle ?? 0);
   return (
-    <ResponsiveContainer width="100%" aspect={aspect} height="auto" {...props}>
-      <PieChart>
+    <ResponsiveContainer width="100%" aspect={aspect} {...props}>
+      <PieChart className={onSelect ? "selectable" + (activeIndex !== null ? " with-active" : "") : ""}>
         <Pie
-          className={onSelect ? "selectable" + (activeIndex !== null ? " with-active" : "") : ""}
           isAnimationActive={false}
           data={items}
           nameKey="outerLabel"
           dataKey="value"
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          label={wrappedOuterLabel as (x: any) => string}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          labelLine={labelLine as any}
+          label={({ payload, textAnchor, fill, ...entry }) => {
+            const label = outerLabel(payload);
+            if (!label) return null;
+            return (
+              <text
+                {...labelPoint(entry)}
+                textAnchor={textAnchor}
+                fill={fill}
+                dominantBaseline="central"
+                className="recharts-pie-label-text"
+              >
+                {label}
+              </text>
+            );
+          }}
+          labelLine={(entry) =>
+            entry.payload.outerLabel ? (
+              <Curve
+                points={[entry.points[0], labelPoint(entry)]}
+                stroke={entry.stroke}
+                fill="none"
+                type="linear"
+                className="recharts-pie-label-line"
+              />
+            ) : (
+              <></>
+            )
+          }
           startAngle={startAngle}
           endAngle={startAngle + 360}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          {...(pieProps as any)}
+          {...pieProps}
         >
           {cells}
           <LabelList
-            valueAccessor={innerLabel}
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            dataKey={undefined as any}
+            valueAccessor={(entry) => innerLabel(entry.payload as T)}
             position="inside"
             content={renderCustomizedLabel}
             {...{ fill: "#fff" }}

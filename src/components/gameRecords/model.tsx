@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import dayjs from "dayjs";
-import React, { useReducer, useContext, ReactChild, useMemo } from "react";
-import { useHistory } from "react-router";
+import React, { useReducer, useContext, ReactNode, useMemo } from "react";
+import { useNavigate } from "react-router";
 import { useEventCallback } from "../../utils";
 import { generatePath } from "./routeUtils";
 import { GameMode } from "../../data/types";
@@ -24,7 +23,6 @@ export interface PlayerModel {
   limit: number | null;
 }
 export type Model = ListingModel | PlayerModel;
-// eslint-disable-next-line @typescript-eslint/no-redeclare
 export const Model = Object.freeze({
   removeExtraParams(model: Model): Model {
     if (model.type === "player") {
@@ -79,8 +77,8 @@ function isSameModel(a: Model, b: Model): boolean {
 const OnRouteModelUpdatedContext = React.createContext((() => {}) as (model: Model) => void);
 export const useOnRouteModelUpdated = () => useContext(OnRouteModelUpdatedContext);
 
-export function ModelProvider({ children }: { children: ReactChild | ReactChild[] }) {
-  const history = useHistory();
+export function ModelProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
   const [model, setModel] = useReducer(
     (oldModel: Model, newModel: Model): Readonly<Model> => {
       if (isSameModel(oldModel, newModel)) {
@@ -111,9 +109,9 @@ export function ModelProvider({ children }: { children: ReactChild | ReactChild[
       if (isSameModel(model, newModel)) {
         return;
       }
-      history.replace(generatePath(newModel));
+      navigate(generatePath(newModel), { replace: true });
     },
-    [model, history]
+    [model, navigate]
   );
   const value = useMemo(
     () => [model, dispatchModelUpdate] as [Readonly<Model>, DispatchModelUpdate],

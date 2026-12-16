@@ -1,6 +1,6 @@
-import React, { ReactNode, useCallback, useMemo, useState } from "react";
+import React, { ReactNode, useMemo, useState } from "react";
 import Loadable from "../misc/customizedLoadable";
-import { Helmet } from "react-helmet";
+import { PageTitle } from "../misc/canonicalLink";
 
 import { useDataAdapter } from "../gameRecords/dataAdapterProvider";
 import { useEffect } from "react";
@@ -27,7 +27,11 @@ import { Model, useModel } from "../gameRecords/model";
 import Conf from "../../utils/conf";
 import { GameMode } from "../../data/types/gameMode";
 import { loadPlayerPreference } from "../../utils/preference";
-import { Box, BoxProps, Grid, Link, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import Grid from "@mui/material/Grid";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import type { BoxProps } from "@mui/material";
 import { useStatHistogram } from "./histogram";
 import StarButton from "./star/starButton";
 import { networkError } from "../../utils/notify";
@@ -67,18 +71,12 @@ function GenericStat({
   if (typeof value !== "number" && value !== defaultValue) {
     throw new Error(`${statKey} is not a number`);
   }
-  const extraTip = useCallback(() => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const ret = useStatHistogram({
-      statKey,
-      valueFormatter: formatterHistogram || formatter,
-      value: typeof value === "number" ? value : undefined,
-    });
-    if (disableHistogram) {
-      return null;
-    }
-    return stats.count > 100 ? ret : null;
-  }, [statKey, formatterHistogram, formatter, value, disableHistogram, stats.count]);
+  const histogram = useStatHistogram({
+    statKey,
+    valueFormatter: formatterHistogram || formatter,
+    value: typeof value === "number" ? value : undefined,
+  });
+  const extraTip = !disableHistogram && stats.count > 100 ? histogram : null;
   return (
     <StatItem description={description} label={label || statKey} extraTip={extraTip}>
       {hideValue ? "" : typeof value === "string" ? value : formatter(value)}
@@ -408,7 +406,7 @@ function LuckStats({ stats }: { stats: PlayerExtendedStats }) {
 function LargestLost({ stats, metadata }: { stats: PlayerExtendedStats; metadata: PlayerMetadata }) {
   const { t } = useTranslation();
   if (!stats.最近大铳) {
-    return <Typography textAlign="center">{t("无超过满贯大铳")}</Typography>;
+    return <Typography sx={{ textAlign: "center" }}>{t("无超过满贯大铳")}</Typography>;
   }
   return (
     <Box>
@@ -425,7 +423,7 @@ function LargestLost({ stats, metadata }: { stats: PlayerExtendedStats; metadata
         <Box>{FanStatEntryList.formatFanSummary(stats.最近大铳.fans)}</Box>
         <Box>{GameRecord.formatFullStartTime(stats.最近大铳.start_time)}</Box>
       </Link>
-      <StatList mt={2}>
+      <StatList sx={{ mt: 2 }}>
         {stats.最近大铳.fans.map((x) => (
           <StatItem key={x.label} label={x.label}>
             {FanStatEntry2.formatFan(x)}
@@ -504,33 +502,22 @@ export default function PlayerDetails() {
     if (!metadata) {
       return;
     }
-    if (dataAdapter.getMetadata()?.count === 0) {
-      setDataAdapter(latestDataAdapter);
-      return;
-    }
-    if (!latestDataAdapter.isItemLoaded(0)) {
+    if (dataAdapter.getMetadata()?.count !== 0 && !latestDataAdapter.isItemLoaded(0) && metadata.count) {
       latestDataAdapter.getItem(0);
       return;
     }
-    if (metadata.extended_stats instanceof Promise) {
-      let changed = false;
-      metadata.extended_stats
-        .then(() => {
-          if (changed) {
-            return;
-          } else {
-            setDataAdapter(latestDataAdapter);
-          }
-        })
-        .catch((e) => {
-          console.error("PlayerDetails: Failed to fetch extended stats", e);
-          networkError();
-        });
-      return () => {
-        changed = true;
-      };
-    }
-    setDataAdapter(latestDataAdapter);
+    let changed = false;
+    Promise.resolve(metadata.extended_stats)
+      .then(() => {
+        if (!changed) setDataAdapter(latestDataAdapter);
+      })
+      .catch((e) => {
+        console.error("PlayerDetails: Failed to fetch extended stats", e);
+        networkError();
+      });
+    return () => {
+      changed = true;
+    };
   }, [latestDataAdapter, dataAdapter]);
   const metadata = dataAdapter.getMetadata<PlayerMetadata>();
   const [model, updateModel] = useModel();
@@ -572,25 +559,23 @@ export default function PlayerDetails() {
     latestDataAdapter !== dataAdapter &&
     metadata !== latestDataAdapter.getMetadata()
   );
-  /* eslint-disable @typescript-eslint/no-non-null-assertion */
+
   return (
-    <Box mb={1} position="relative">
+    <Box sx={{ mb: 1, position: "relative" }}>
       {isChangingSettings && (
-        <Box position="absolute" top="50%" left="50%" sx={{ transform: "translate(-50%, -50%)" }}>
+        <Box sx={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)" }}>
           <Loading />
         </Box>
       )}
       {hasMetadata ? (
         <BlurrableBox blur={isChangingSettings}>
-          <Helmet>
-            <title>{metadata?.cross_stats?.nickname || metadata?.nickname}</title>
-          </Helmet>
-          <Typography variant="h4" textAlign="center">
+          <PageTitle title={metadata.cross_stats?.nickname || metadata.nickname} />
+          <Typography sx={{ textAlign: "center" }} variant="h4">
             {getAccountZoneTag(metadata!.id)} {metadata?.cross_stats?.nickname || metadata?.nickname}
           </Typography>
-          <Grid container mt={2} rowSpacing={2} spacing={2}>
-            <Grid item xs={12} md={8}>
-              <Typography variant="h5" mb={2} textAlign="center">
+          <Grid sx={{ mt: 4 }} container rowSpacing={2} spacing={2}>
+            <Grid size={{ xs: 12, md: 8 }}>
+              <Typography sx={{ mb: 2, textAlign: "center" }} variant="h5">
                 {t("最近走势")}
               </Typography>
               <RecentRankChart dataAdapter={dataAdapter} playerId={metadata!.id} aspect={6} />
@@ -600,14 +585,14 @@ export default function PlayerDetails() {
                 hasAdvancedParams={Model.hasAdvancedParams(model)}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
-              <Typography variant="h5" textAlign="center">
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Typography sx={{ textAlign: "center" }} variant="h5">
                 {t("累计战绩")}
               </Typography>
-              <Box maxWidth={480} margin="auto">
+              <Box sx={{ maxWidth: 480, margin: "auto" }}>
                 <RankRateChart metadata={metadata!} />
               </Box>
-              <Box margin="auto" textAlign="center">
+              <Box sx={{ margin: "auto", textAlign: "center" }}>
                 <StarButton metadata={metadata!} />
               </Box>
             </Grid>
@@ -619,5 +604,4 @@ export default function PlayerDetails() {
       <PlayerDetailsSettings showLevel={true} availableModes={availableModes} />
     </Box>
   );
-  /* eslint-enable @typescript-eslint/no-non-null-assertion */
 }

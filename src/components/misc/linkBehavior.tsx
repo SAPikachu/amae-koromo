@@ -1,8 +1,7 @@
 import React from "react";
-import { Link, LinkProps } from "react-router-dom";
+import { Link, LinkProps } from "react-router";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const LinkBehavior = React.forwardRef<any, Omit<LinkProps, "to"> & { href: LinkProps["to"]; }>((props, ref) => {
+export const LinkBehavior = React.forwardRef<any, Omit<LinkProps, "to"> & { href: LinkProps["to"] }>((props, ref) => {
   const { href, ...other } = props;
   if (!href) {
     return <span ref={ref} {...other} />;

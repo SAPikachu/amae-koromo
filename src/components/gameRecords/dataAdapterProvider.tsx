@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useContext } from "react";
-import React, { ReactChild } from "react";
+import React, { ReactNode } from "react";
 import dayjs from "dayjs";
 
 import { DataProvider, DUMMY_DATA_PROVIDER, FilterPredicate } from "../../data/source/records/provider";
@@ -49,10 +49,9 @@ class DummyDataAdapter implements IDataAdapter {
 
 export const DUMMY_DATA_ADAPTER = new DummyDataAdapter() as IDataAdapter;
 
-// eslint-disable-next-line @typescript-eslint/no-empty-function
 const noop = () => {};
 
-class DataAdapter implements IDataAdapter {
+export class DataAdapter implements IDataAdapter {
   _provider: DataProvider;
   _onDataUpdate: (error: Error | ApiError | false) => void;
   _triggeredRequest: boolean;
@@ -130,8 +129,11 @@ class DataAdapter implements IDataAdapter {
     }
     return this._provider.isItemLoaded(index);
   }
-  setUpdateHook(hook: () => void) {
+  setUpdateHook(hook: (error: Error | ApiError | false) => void) {
     this._onDataUpdate = hook;
+    // Player links without a mode need the metadata update even if the
+    // table hasn't measured its width and requested a row count yet.
+    this.getCount();
   }
   cancelUpdateHook() {
     this._onDataUpdate = noop;
@@ -148,7 +150,7 @@ function getProviderKey(model: Model): string {
     return `${dayjs(model.date || dayjs())
       .startOf("day")
       .valueOf()
-      .toString()}_${model.selectedMode}`;
+      .toString()}_${model.selectedMode}_${model.searchText}`;
   } else if (model.type === "player") {
     return generatePath(model);
   }
@@ -167,47 +169,41 @@ function createProvider(model: Model): DataProvider {
 
 function usePredicate(model: Model): FilterPredicate {
   const extraPredicate = useExtraFilterPredicate();
-  let memoFunc: () => FilterPredicate = () => null;
   const searchText = (model.searchText || "").trim().toLowerCase() || "";
   const needPredicate =
     searchText || ("rank" in model && model.rank) || ("kontenOnly" in model && model.kontenOnly) || extraPredicate;
-  memoFunc = () =>
-    needPredicate
-      ? (game) => {
-          if (!game.players.some((player) => player.nickname.toLowerCase().indexOf(searchText) > -1)) {
-            return false;
-          }
-          if ("rank" in model) {
-            if (model.rank && GameRecord.getRankIndexByPlayer(game, model.playerId) !== model.rank - 1) {
+  return useMemo<FilterPredicate>(
+    () =>
+      needPredicate
+        ? (game) => {
+            if (!game.players.some((player) => player.nickname.toLowerCase().indexOf(searchText) > -1)) {
               return false;
             }
-            if (model.kontenOnly && !game.players.every((x) => new Level(x.level).isKonten())) {
+            if ("rank" in model) {
+              if (model.rank && GameRecord.getRankIndexByPlayer(game, model.playerId) !== model.rank - 1) {
+                return false;
+              }
+              if (model.kontenOnly && !game.players.every((x) => new Level(x.level).isKonten())) {
+                return false;
+              }
+            }
+            if (extraPredicate && !extraPredicate(game)) {
               return false;
             }
+            return true;
           }
-          if (extraPredicate && !extraPredicate(game)) {
-            return false;
-          }
-          return true;
-        }
-      : null;
-  const memoDeps = [
-    (model.type === undefined && model.selectedMode) || null,
-    searchText,
-    "rank" in model && model.rank,
-    "kontenOnly" in model && model.kontenOnly,
-    extraPredicate,
-  ];
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(memoFunc, memoDeps);
+        : null,
+    [needPredicate, searchText, model, extraPredicate]
+  );
 }
 
-function useDataAdapterCommon(
-  dataProvider: DataProvider,
-  onError: (error: Error | ApiError | false) => void,
-  deps: React.DependencyList
-) {
-  const [dataAdapter, setDataAdapter] = useState(() => DUMMY_DATA_ADAPTER);
+function useDataAdapterCommon(dataProvider: DataProvider, onError: (error: Error | ApiError | false) => void) {
+  // Each adapter listens for one pending page. Swap it when that page
+  // arrives or when navigation changes the underlying provider.
+  const [dataAdapter, setDataAdapter] = useState(() => new DataAdapter(dataProvider));
+  if (dataAdapter._provider !== dataProvider) {
+    setDataAdapter(new DataAdapter(dataProvider));
+  }
   const onErrorOnce = useMemo(() => {
     let called = false;
     return (error: Error | ApiError | false) => {
@@ -217,48 +213,19 @@ function useDataAdapterCommon(
       }
     };
   }, [onError]);
-  const refreshDataAdapter = useCallback(
-    (error?: Error | ApiError | false) => {
-      if (error) {
-        onErrorOnce(error);
-        return;
-      }
-      const adapter = new DataAdapter(dataProvider);
-      setDataAdapter(adapter);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dataProvider, onErrorOnce, ...deps]
-  );
-  useEffect(refreshDataAdapter, [refreshDataAdapter]);
   useEffect(() => {
-    const adapter = dataAdapter;
-    if (adapter instanceof DataAdapter) {
-      return () => adapter.cancelUpdateHook();
-    }
-  }, [dataAdapter]);
-  useEffect(() => {
-    const adapter = dataAdapter;
-    if (adapter instanceof DataAdapter) {
-      adapter.setUpdateHook(refreshDataAdapter);
-    }
-  }, [dataAdapter, refreshDataAdapter]);
-  useEffect(() => {
-    try {
-      // Preload metadata
-      const result = dataProvider.getCountMaybeSync();
-      if (result instanceof Promise) {
-        result.catch((e) => onErrorOnce(e));
-      }
-    } catch (e) {
-      onErrorOnce(e);
-    }
-  }, [dataProvider, onErrorOnce]);
+    dataAdapter.setUpdateHook((error) => {
+      if (error) onErrorOnce(error);
+      else setDataAdapter(new DataAdapter(dataProvider));
+    });
+    return () => dataAdapter.cancelUpdateHook();
+  }, [dataProvider, dataAdapter, onErrorOnce]);
   return {
     dataAdapter,
   };
 }
 
-export function DataAdapterProvider({ children }: { children: ReactChild | ReactChild[] }) {
+export function DataAdapterProvider({ children }: { children: ReactNode }) {
   const [model, updateModel] = useModel();
   const [dataProviders] = useState(() => new Map<string, DataProvider>());
   const searchPredicate = usePredicate(model);
@@ -270,7 +237,6 @@ export function DataAdapterProvider({ children }: { children: ReactChild | React
     if (!dataProviders.has(key)) {
       dataProviders.set(key, createProvider(model));
     }
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     return dataProviders.get(key)!;
   }, [model, dataProviders]);
   useEffect(() => dataProviderVanilla.setFilterPredicate(searchPredicate), [dataProviderVanilla, searchPredicate]);
@@ -302,7 +268,7 @@ export function DataAdapterProvider({ children }: { children: ReactChild | React
     );
   }, [searchPredicate, model, dataProviderVanilla]);
   const onError = useCallback(
-    (e) => {
+    (e: Error | false) => {
       if (e && "status" in e && e.status === 404) {
         if (model.type === "player") {
           if (model.startDate || model.endDate || model.limit) {
@@ -339,17 +305,11 @@ export function DataAdapterProvider({ children }: { children: ReactChild | React
     },
     [model, updateModel, dataProviders]
   );
-  const { dataAdapter } = useDataAdapterCommon(dataProvider, onError, [model, searchPredicate]);
+  const { dataAdapter } = useDataAdapterCommon(dataProvider, onError);
   return <DataAdapterContext.Provider value={dataAdapter}>{children}</DataAdapterContext.Provider>;
 }
 
-export function DataAdapterProviderCustom({
-  provider,
-  children,
-}: {
-  provider: DataProvider;
-  children: ReactChild | ReactChild[];
-}) {
-  const { dataAdapter } = useDataAdapterCommon(provider, noop, []);
+export function DataAdapterProviderCustom({ provider, children }: { provider: DataProvider; children: ReactNode }) {
+  const { dataAdapter } = useDataAdapterCommon(provider, noop);
   return <DataAdapterContext.Provider value={dataAdapter}>{children}</DataAdapterContext.Provider>;
 }

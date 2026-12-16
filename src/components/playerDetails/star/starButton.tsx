@@ -1,14 +1,18 @@
-import { Star, StarBorder } from "@mui/icons-material";
-import { Button } from "@mui/material";
-import React, { useMemo } from "react";
+import Star from "@mui/icons-material/Star";
+import StarBorder from "@mui/icons-material/StarBorder";
+import Button from "@mui/material/Button";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayerMetadata } from "../../../data/types";
 import { useStarPlayer } from "./starPlayerProvider";
 
 const StarButton = React.memo(function ({ metadata }: { metadata: PlayerMetadata }) {
   const { t } = useTranslation();
-  const { refreshAndGetIsPlayerStarred, starPlayer, unstarPlayer } = useStarPlayer();
-  const isStarred = useMemo(() => refreshAndGetIsPlayerStarred(metadata), [metadata, refreshAndGetIsPlayerStarred]);
+  const { isPlayerStarred, starPlayer, unstarPlayer } = useStarPlayer();
+  const isStarred = isPlayerStarred(metadata);
+  useEffect(() => {
+    if (isStarred) starPlayer(metadata);
+  }, [metadata, isStarred, starPlayer]);
   return isStarred ? (
     <Button startIcon={<Star />} disableElevation variant="outlined" onClick={() => unstarPlayer(metadata)}>
       {t("已收藏")}

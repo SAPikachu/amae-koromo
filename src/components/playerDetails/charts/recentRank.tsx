@@ -1,4 +1,4 @@
-import { ResponsiveContainer, LineChart, Line, Dot, Tooltip, YAxis, TooltipProps } from "recharts";
+import { ResponsiveContainer, LineChart, Line, Dot, Tooltip, YAxis, TooltipContentProps } from "recharts";
 
 import { IDataAdapter } from "../../gameRecords/dataAdapterProvider";
 import { GameRecord, Level, modeLabel, getRankLabelByIndex } from "../../../data/types";
@@ -8,18 +8,10 @@ import Loading from "../../misc/loading";
 import { calculateDeltaPoint } from "../../../data/types/metadata";
 import { useIsMobile } from "../../../utils/index";
 import Conf from "../../../utils/conf";
-import { alpha, Box, styled, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { alpha, styled } from "@mui/material/styles";
 import React from "react";
-
-declare module "recharts" {
-  interface DotProps {
-    strokeWidth?: number;
-    stroke?: string;
-    fill?: string;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload?: any;
-  }
-}
 
 type DotPayload = {
   pos: number;
@@ -30,20 +22,26 @@ type DotPayload = {
   playerId: number;
 };
 
-const createDot = (isMobile: boolean) => (props: { payload: DotPayload }, active?: boolean) => {
-  const scale = isMobile ? 1.5 : 2;
-  return (
-    <Dot
-      {...props}
-      stroke={Conf.rankColors[props.payload.rank]}
-      {...{
-        onClick: () => window.open(GameRecord.getRecordLink(props.payload.game, props.payload.playerId), "_blank"),
-      }}
-      {...(active ? { fill: Conf.rankColors[props.payload.rank], r: 5 * scale } : { r: 2.5 * scale })}
-    />
-  );
-};
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const createDot =
+  (isMobile: boolean) =>
+  (props: { payload: DotPayload; cx?: number; cy?: number; key?: React.Key | null }, active?: boolean) => {
+    const scale = isMobile ? 1.5 : 2;
+    return (
+      <Dot
+        key={props.key}
+        cx={props.cx}
+        cy={props.cy}
+        strokeWidth={3}
+        fill={active ? Conf.rankColors[props.payload.rank] : "#fff"}
+        stroke={Conf.rankColors[props.payload.rank]}
+        {...{
+          onClick: () => window.open(GameRecord.getRecordLink(props.payload.game, props.payload.playerId), "_blank"),
+        }}
+        r={(active ? 5 : 2.5) * scale}
+      />
+    );
+  };
+
 const createActiveDot = (isMobile: boolean) => (props: Parameters<ReturnType<typeof createDot>>[0]) =>
   createDot(isMobile)(props, true);
 
@@ -57,7 +55,7 @@ const TooltipBox = styled(Box)(({ theme }) => ({
   fontWeight: theme.typography.fontWeightMedium,
 }));
 
-const RankChartTooltip = ({ active, payload }: TooltipProps<number, string> = {}) => {
+const RankChartTooltip = ({ active, payload }: Partial<TooltipContentProps<number, string>> = {}) => {
   if (!active || !payload || !payload.length) {
     return null;
   }
@@ -144,7 +142,7 @@ const RecentRankChart = React.memo(function ({
   }
   const haveDelta = dataPoints.some((x) => x.delta !== 0);
   return (
-    <ResponsiveContainer width="100%" aspect={aspect} height="auto">
+    <ResponsiveContainer width="100%" aspect={aspect}>
       <LineChart data={dataPoints} margin={{ top: 15, right: 15, bottom: 15, left: 15 }}>
         <YAxis type="number" domain={["dataMin", "dataMax"]} yAxisId={0} hide={true} />
         <YAxis type="number" domain={["dataMin", "dataMax"]} yAxisId={1} hide={true} />

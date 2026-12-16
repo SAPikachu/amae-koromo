@@ -1,6 +1,5 @@
 import { useLocation } from "react-router";
 import { useEffect, useLayoutEffect } from "react";
-import Helmet from "react-helmet";
 import { canTrackUser } from "../../utils/conf";
 
 let currentCategory = "Home";
@@ -32,8 +31,7 @@ function TrackerImpl() {
       if (cancelled) {
         return;
       }
-      const helmet = Helmet.peek();
-      const title = (helmet.title || document.title).toString();
+      const title = document.title;
       if (window.ga) {
         window.ga("send", {
           hitType: "pageview",
@@ -51,7 +49,7 @@ function TrackerImpl() {
 }
 
 export default function Tracker() {
-  if (process.env.NODE_ENV !== "production") {
+  if (import.meta.env.DEV) {
     return null;
   }
   if (!canTrackUser()) {

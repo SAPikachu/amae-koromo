@@ -1,23 +1,20 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 
 import dayjs from "dayjs";
-import {
-  Button,
-  MenuItem,
-  Divider,
-  TextField,
-  Box,
-  useTheme,
-  MenuProps,
-  Popover,
-  MenuListProps,
-  MenuList,
-  styled,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import MenuItem from "@mui/material/MenuItem";
+import Divider from "@mui/material/Divider";
+import Box from "@mui/material/Box";
+import Popover from "@mui/material/Popover";
+import MenuList from "@mui/material/MenuList";
+import { useTheme, styled } from "@mui/material/styles";
+import type { MenuProps, MenuListProps } from "@mui/material";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { Trans, useTranslation } from "react-i18next";
-import { WatchLater, WatchLaterOutlined } from "@mui/icons-material";
-import { MobileDateTimePicker, MobileDatePicker } from "@mui/lab";
+import WatchLater from "@mui/icons-material/WatchLater";
+import WatchLaterOutlined from "@mui/icons-material/WatchLaterOutlined";
+import { MobileDateTimePicker } from "@mui/x-date-pickers/MobileDateTimePicker";
+import { MobileDatePicker } from "@mui/x-date-pickers/MobileDatePicker";
 import Conf from "../../utils/conf";
 
 const NEW_THRONE_TS = dayjs("2021-08-26T02:00:00.000Z");
@@ -31,14 +28,9 @@ function ResponsiveMenu({ children, ...params }: MenuProps) {
       }
       transformOrigin={isMobile ? { vertical: "center", horizontal: "center" } : undefined}
       {...params}
-      PaperProps={{
-        sx: { maxWidth: "80vw", maxHeight: "90vh", padding: 1 },
-        ...(params.PaperProps || {}),
-      }}
+      slotProps={{ paper: { sx: { maxWidth: "80vw", maxHeight: "90vh", padding: 1 } } }}
     >
-      <Box display="flex" flexDirection={["column", "column", "row"]} flexWrap="wrap">
-        {children}
-      </Box>
+      <Box sx={{ display: "flex", flexDirection: ["column", "column", "row"], flexWrap: "wrap" }}>{children}</Box>
     </Popover>
   );
 }
@@ -75,69 +67,63 @@ function DatePickerMenuItem({
   children: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
-  const [state, setState] = useState("closed" as "closed" | "date" | "datetime");
+  const [state, setState] = useState<"closed" | "date" | "datetime">("closed");
   const [selectedDate, setSelectedDate] = useState(dayjs(value));
   const [timeEnabled, setTimeEnabled] = useState(false);
-  const [closePending, setClosePending] = useState(false);
   const open = function () {
     onClose();
     setSelectedDate(dayjs(value));
-    setClosePending(false);
     setState(timeEnabled ? "datetime" : "date");
   };
-  useEffect(() => {
-    if (!closePending) {
-      return;
-    }
-    if (timeEnabled && state === "date") {
-      setClosePending(false);
-      setState("datetime");
-      return;
-    }
-    setState("closed");
-  }, [closePending, state, timeEnabled]);
+
   return (
     <>
       <MenuItem dense onClick={open}>
         {children}
       </MenuItem>
-      <Box display="none">
+      <Box sx={{ display: "none" }}>
         {timeEnabled ? (
           <MobileDateTimePicker
             open={state !== "closed"}
             ampm={false}
-            onClose={() => setClosePending(true)}
-            renderInput={(params) => <TextField {...params} />}
+            onClose={() => setState("closed")}
             value={selectedDate}
             onAccept={onChange}
             onChange={(newDate) => setSelectedDate(dayjs(newDate))}
             minDateTime={dayjs(Conf.dateMin)}
             maxDateTime={dayjs().endOf("day")}
-            cancelText={""}
-            okText={t("确定")}
-            mask="____-__-__ __:__"
-            toolbarTitle=""
-            toolbarFormat={i18n.language === "en" ? "MMM D" : "M/D"}
-            disableCloseOnSelect
+            localeText={{ okButtonLabel: t("确定") }}
+            slotProps={{
+              actionBar: { actions: ["accept"] },
+              toolbar: { toolbarFormat: i18n.language === "en" ? "MMM D" : "M/D" },
+              calendarHeader: { format: "YYYY - MM" },
+            }}
+            closeOnSelect={false}
           />
         ) : (
           <MobileDatePicker
             open={state !== "closed"}
-            onClose={() => setClosePending(true)}
-            renderInput={(params) => <TextField {...params} />}
+            onClose={() => setState((current) => (current === "date" ? "closed" : current))}
             value={selectedDate}
-            onAccept={(newDate) => void (newDate ? onChange(newDate) : setTimeEnabled(true))}
-            clearable
-            onChange={(newDate) => void (newDate ? setSelectedDate(newDate) : setTimeEnabled(true))}
+            onAccept={(newDate) => {
+              if (newDate) onChange(newDate);
+              else {
+                setTimeEnabled(true);
+                setState("datetime");
+              }
+            }}
+            onChange={(newDate) => {
+              if (newDate) setSelectedDate(newDate);
+            }}
             minDate={dayjs(Conf.dateMin)}
             maxDate={dayjs().endOf("day")}
-            cancelText={""}
-            okText={""}
-            clearText={t("自定义时间")}
-            mask="____-__-__"
-            toolbarTitle=""
-            toolbarFormat={" "}
-            disableCloseOnSelect={false}
+            localeText={{ clearButtonLabel: t("自定义时间") }}
+            slotProps={{
+              actionBar: { actions: ["clear"] },
+              toolbar: { hidden: true },
+              calendarHeader: { format: "YYYY - MM" },
+            }}
+            closeOnSelect
           />
         )}
       </Box>
@@ -171,7 +157,7 @@ export default function DateRangeSetting({
       dayjs()
         .subtract(week * 7 - 1, "day")
         .startOf("day"),
-      null,
+      null
     );
     handleClose();
   };

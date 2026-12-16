@@ -201,7 +201,10 @@ class DataProviderImpl<TMetadata extends Metadata, TRecord extends { uuid: strin
       } else {
         const metadata = await this._metadata;
         if (metadata) {
-          console.warn("Fixing incorrect item count: " + metadata?.count + " -> " + this._data.length);
+          // Listings have no known length until the last page.
+          if (Number.isFinite(metadata.count) && metadata.count !== this._data.length) {
+            console.warn("Fixing incorrect item count: " + metadata.count + " -> " + this._data.length);
+          }
           metadata.count = this._data.length;
           this._metadata = metadata;
         }
@@ -217,7 +220,6 @@ export type PlayerDataProvider = DataProviderImpl<PlayerMetadata>;
 export const DUMMY_DATA_PROVIDER = new DataProviderImpl<Metadata>(new DummyDataLoader());
 
 export type DataProvider = ListingDataProvider | PlayerDataProvider;
-// eslint-disable-next-line @typescript-eslint/no-redeclare
 export const DataProvider = Object.freeze({
   createListing(date: dayjs.ConfigType, mode: GameMode | null): ListingDataProvider {
     return new DataProviderImpl(new ListingDataLoader(date, mode));

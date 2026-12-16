@@ -60,7 +60,6 @@ export const MODE_BASE_POINT = {
 const KONTEN_FALLBACK_LEVEL_ID = 503;
 
 export type RankRates = [number, number, number, number] | [number, number, number];
-// eslint-disable-next-line @typescript-eslint/no-redeclare
 export const RankRates = Object.freeze({
   getAvg(rates: RankRates): number {
     return sum(rates.map((value, index) => value * (index + 1))) / sum(rates);
@@ -74,7 +73,6 @@ export const RankRates = Object.freeze({
 export type FanStatEntry2 = FanStatEntry & {
   役满: number;
 };
-// eslint-disable-next-line @typescript-eslint/no-redeclare
 export const FanStatEntry2 = Object.freeze({
   formatFan(entry: FanStatEntry2): string {
     if (entry.役满) {
@@ -87,7 +85,6 @@ export const FanStatEntry2 = Object.freeze({
   },
 });
 export type FanStatEntryList = FanStatEntry2[];
-// eslint-disable-next-line @typescript-eslint/no-redeclare
 export const FanStatEntryList = Object.freeze({
   formatFanList(list: FanStatEntryList): string {
     return list.map((x) => `[${x.count}] ${t(x.label)}`).join("\n");
@@ -232,7 +229,6 @@ export function calculateDeltaPoint(
   return result;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-redeclare
 export const PlayerMetadata = Object.freeze({
   calculateRankDeltaPoints(
     metadata: PlayerMetadata,
