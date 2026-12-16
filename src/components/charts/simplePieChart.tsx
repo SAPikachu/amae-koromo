@@ -7,6 +7,7 @@ import {
   Curve,
   LabelList,
   LabelProps,
+  Margin,
   ResponsiveContainerProps,
   PieProps,
 } from "recharts";
@@ -78,6 +79,7 @@ function defaultOuterLabel<T extends PieChartItem>(item: T) {
 export default function SimplePieChart<T extends PieChartItem>({
   items,
   innerLabel = defaultInnerLabel,
+  hoverInnerLabel,
   outerLabel = defaultOuterLabel,
   outerLabelOffset = 0,
   innerLabelLineHeight = 24,
@@ -85,12 +87,14 @@ export default function SimplePieChart<T extends PieChartItem>({
   colors = DEFAULT_COLORS,
   innerLabelFontSize = "1rem",
   aspect = 1,
+  chartMargin,
   pieProps = {},
   onSelect = undefined,
   ...props
 }: {
   items: T[];
   innerLabel?: (item: T) => string;
+  hoverInnerLabel?: (item: T) => string;
   outerLabel?: (item: T) => string;
   outerLabelOffset?: number;
   innerLabelLineHeight?: number;
@@ -98,9 +102,11 @@ export default function SimplePieChart<T extends PieChartItem>({
   colors?: string[];
   innerLabelFontSize?: string;
   aspect?: number;
+  chartMargin?: Partial<Margin>;
   pieProps?: Partial<PieProps>;
   onSelect?: ((item: T | null) => void) | undefined;
 } & Partial<Omit<ResponsiveContainerProps, "onSelect">>) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [selection, setSelection] = useState<T | null>(null);
   const activeIndex = selection && items.includes(selection) ? items.indexOf(selection) : null;
   useEffect(() => {
@@ -131,12 +137,17 @@ export default function SimplePieChart<T extends PieChartItem>({
     polarToCartesian(entry.cx, entry.cy, entry.outerRadius + offset, entry.midAngle ?? 0);
   return (
     <ResponsiveContainer width="100%" aspect={aspect} {...props}>
-      <PieChart className={onSelect ? "selectable" + (activeIndex !== null ? " with-active" : "") : ""}>
+      <PieChart
+        margin={chartMargin}
+        className={onSelect ? "selectable" + (activeIndex !== null ? " with-active" : "") : ""}
+      >
         <Pie
           isAnimationActive={false}
           data={items}
           nameKey="outerLabel"
           dataKey="value"
+          onMouseEnter={hoverInnerLabel ? (_, index) => setHoveredIndex(index) : undefined}
+          onMouseLeave={hoverInnerLabel ? () => setHoveredIndex(null) : undefined}
           label={({ payload, textAnchor, fill, ...entry }) => {
             const label = outerLabel(payload);
             if (!label) return null;
@@ -165,7 +176,9 @@ export default function SimplePieChart<T extends PieChartItem>({
         >
           {cells}
           <LabelList
-            valueAccessor={(entry) => innerLabel(entry.payload as T)}
+            valueAccessor={({ payload }, index) =>
+              index === hoveredIndex && hoverInnerLabel ? hoverInnerLabel(payload) : innerLabel(payload)
+            }
             position="inside"
             content={renderCustomizedLabel}
             {...{ fill: "#fff" }}

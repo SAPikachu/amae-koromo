@@ -1,51 +1,32 @@
 import { PlayerExtendedStats, PlayerMetadata } from "../../../data/types";
 import SimplePieChart, { PieChartItem } from "../../charts/simplePieChart";
-import { sum } from "../../../utils";
-import { formatPercent } from "../../../utils/index";
+import { formatPercent, sum } from "../../../utils";
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
-function buildItems(
-  stats: PlayerExtendedStats,
-  keys: (keyof PlayerExtendedStats)[],
-  labels: string[],
-  total = 0
-): PieChartItem[] {
-  total = total || sum(keys.map((key) => (stats[key] as number) || 0));
-  return keys
-    .map((key, index) => ({
-      value: stats[key] as number,
-      outerLabel: labels[index],
-      innerLabel: formatPercent((stats[key] as number) / total),
-    }))
-    .filter((item) => item.value);
+function buildItems(counts: number[], labels: string[]): PieChartItem[] {
+  const items = counts.map((value, index) => ({ value, outerLabel: labels[index] })).filter((item) => item.value > 0);
+  const total = sum(items.map((item) => item.value));
+  return items.map((item) => ({ ...item, innerLabel: formatPercent(item.value / total) }));
 }
 
 const WinLoseDistribution = React.memo(function ({ stats }: { stats: PlayerExtendedStats; metadata: PlayerMetadata }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const winData = useMemo(
-    () => buildItems(stats, ["立直和了", "副露和了", "默听和了"], ["立直", "副露", "默听"]),
-    [stats]
-  );
-  const loseData = useMemo(
-    () => buildItems(stats, ["放铳至立直", "放铳至副露", "放铳至默听"], ["立直", "副露", "默听"]),
-    [stats]
-  );
-  const loseSelfData = useMemo(() => {
-    const result = buildItems(stats, ["放铳时立直率", "放铳时副露率"], ["立直", "副露"], 1);
-    const selfOther = {
-      value: 1 - (stats.放铳时副露率 || 0) - (stats.放铳时立直率 || 0),
-      outerLabel: "门清",
-    } as PieChartItem;
-    if (selfOther.value > 0.00001) {
-      selfOther.innerLabel = formatPercent(selfOther.value / 1);
-      result.push(selfOther);
-    }
-    return result.filter((item) => item.value);
+  const charts = useMemo(() => {
+    // A single deal-in can have multiple winners, so count hands separately.
+    const dealIns = Math.round(stats.count * stats.放铳率);
+    const riichi = Math.round(dealIns * (stats.放铳时立直率 || 0));
+    const open = Math.round(dealIns * (stats.放铳时副露率 || 0));
+    const winLabels = ["立直", "副露", "默听"];
+    return [
+      { title: "和牌时", items: buildItems([stats.立直和了, stats.副露和了, stats.默听和了], winLabels) },
+      { title: "放铳时", items: buildItems([riichi, open, dealIns - riichi - open], ["立直", "副露", "门清"]) },
+      { title: "放铳至", items: buildItems([stats.放铳至立直, stats.放铳至副露, stats.放铳至默听], winLabels) },
+    ];
   }, [stats]);
   return (
     <Box
@@ -62,45 +43,22 @@ const WinLoseDistribution = React.memo(function ({ stats }: { stats: PlayerExten
         },
       }}
     >
-      <Box>
-        <Typography sx={{ textAlign: "center" }} variant="subtitle1">
-          {t("和牌时")}
-        </Typography>
-        <SimplePieChart
-          aspect={4 / 3}
-          items={winData}
-          startAngle={-45}
-          innerLabelFontSize="0.85rem"
-          outerLabelOffset={10}
-          outerLabel={(x) => t(x.outerLabel || "")}
-        />
-      </Box>
-      <Box>
-        <Typography sx={{ textAlign: "center" }} variant="subtitle1">
-          {t("放铳时")}
-        </Typography>
-        <SimplePieChart
-          aspect={4 / 3}
-          items={loseSelfData}
-          startAngle={-45}
-          innerLabelFontSize="0.85rem"
-          outerLabelOffset={10}
-          outerLabel={(x) => t(x.outerLabel || "")}
-        />
-      </Box>
-      <Box>
-        <Typography sx={{ textAlign: "center" }} variant="subtitle1">
-          {t("放铳至")}
-        </Typography>
-        <SimplePieChart
-          aspect={4 / 3}
-          items={loseData}
-          startAngle={-45}
-          innerLabelFontSize="0.85rem"
-          outerLabelOffset={10}
-          outerLabel={(x) => t(x.outerLabel || "")}
-        />
-      </Box>
+      {charts.map(({ title, items }) => (
+        <Box key={title}>
+          <Typography sx={{ textAlign: "center" }} variant="subtitle1">
+            {t(title)}
+          </Typography>
+          <SimplePieChart
+            aspect={4 / 3}
+            items={items}
+            startAngle={-45}
+            innerLabelFontSize="0.85rem"
+            outerLabelOffset={10}
+            outerLabel={(x) => t(x.outerLabel || "")}
+            hoverInnerLabel={({ value }) => `[${value}]`}
+          />
+        </Box>
+      ))}
     </Box>
   );
 });
