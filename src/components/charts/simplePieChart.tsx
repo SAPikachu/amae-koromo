@@ -141,13 +141,7 @@ export default function SimplePieChart<T extends PieChartItem>({
             const label = outerLabel(payload);
             if (!label) return null;
             return (
-              <text
-                {...labelPoint(entry)}
-                textAnchor={textAnchor}
-                fill={fill}
-                dominantBaseline="central"
-                className="recharts-pie-label-text"
-              >
+              <text {...labelPoint(entry)} textAnchor={textAnchor} fill={fill} className="recharts-pie-label-text">
                 {label}
               </text>
             );
