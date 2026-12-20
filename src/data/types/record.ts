@@ -73,4 +73,11 @@ export const GameRecord = Object.freeze({
       : "";
     return `${getApiPrefix()}view_game/${getZoneFromLocale(i18n.language)}/${rec.modeId}/${rec._id}${trailer}`;
   },
+  getAiReviewLink(rec: GameRecord, player: PlayerRecord | number | string, t: typeof i18n.t) {
+    const playerId = typeof player === "object" ? player.accountId : player;
+    const is4South = [GameMode.王座, GameMode.玉, GameMode.金].includes(rec.modeId);
+    return `${t(is4South ? "https://mjai.ekyu.moe/zh-cn.html?url=" : "https://riichi.miai.moe/?lang=zh-Hans&url=")}${encodeURIComponent(
+      GameRecord.getRecordLink(rec, playerId),
+    )}`;
+  },
 });

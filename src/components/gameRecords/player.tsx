@@ -80,9 +80,7 @@ export const Player = React.memo(function ({
           title={t("AI 检讨")}
           target="_blank"
           rel="noopener noreferrer"
-          href={`${t("https://mjai.ekyu.moe/zh-cn.html")}?url=${encodeURIComponent(
-            GameRecord.getRecordLink(game, player)
-          )}`}
+          href={GameRecord.getAiReviewLink(game, player, t)}
           color="inherit"
         >
           <PieChartRounded fontSize="small" sx={{ ml: 1, display: "block" }} />

@@ -45,7 +45,7 @@ export const ActionsDialog = React.memo(
     const [savedGame, updateGame] = useReducer(
       (prev: GameRecord | undefined, cur: GameRecord | undefined) => cur || prev,
       game,
-      (game) => game
+      (game) => game,
     );
     useEffect(() => {
       updateGame(game);
@@ -74,19 +74,13 @@ export const ActionsDialog = React.memo(
               Icon={PieChartRounded}
               text={t("AI 检讨")}
               target="_blank"
-              href={
-                game && player
-                  ? `${t("https://mjai.ekyu.moe/zh-cn.html")}?url=${encodeURIComponent(
-                      GameRecord.getRecordLink(game, player)
-                    )}`
-                  : "#"
-              }
+              href={game && player ? GameRecord.getAiReviewLink(game, player, t) : "#"}
             />
           )}
         </List>
       </Dialog>
     );
-  }
+  },
 );
 
 export default ActionsDialog;

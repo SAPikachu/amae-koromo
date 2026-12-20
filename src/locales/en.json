@@ -52,7 +52,8 @@
     "链接复制成功": "Link copied",
     "玩家详细": "Player details",
     "AI 检讨": "AI review",
-    "https://mjai.ekyu.moe/zh-cn.html": "https://mjai.ekyu.moe/",
+    "https://mjai.ekyu.moe/zh-cn.html?url=": "https://mjai.ekyu.moe/?url=",
+    "https://riichi.miai.moe/?lang=zh-Hans&url=": "https://riichi.miai.moe/?lang=en&url=",
 
     "玩家：": "Player: ",
     "最近走势": "Trends",
