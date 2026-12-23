@@ -22,6 +22,8 @@
     "全部": "All",
     "最近四周": "4 weeks",
     "自定义": "Custom",
+    "天": "Heavens",
+    "天东": "Heavens East",
     "王座": "Throne",
     "玉": "Jade",
     "金": "Gold",
@@ -368,6 +370,8 @@
     "三位平均 Pt/四位平均得点 Pt": "3rd/4th average Pt"
   },
   "gameModeShort": {
+    "天": "HB",
+    "天东": "HB E",
     "金": "Gld",
     "玉": "Jad",
     "王座": "Thr",
