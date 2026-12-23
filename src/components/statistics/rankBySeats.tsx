@@ -39,7 +39,7 @@ export default function RankBySeats() {
     : data[0];
   return (
     <>
-      <ModelModeSelector autoSelectFirst={true} />
+      <ModelModeSelector autoSelect={Conf.features.statisticsSubPages.defaultMode} />
       {selectedData ? (
         <>
           <Grid sx={{ mt: 2 }} container>

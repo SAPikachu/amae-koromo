@@ -181,7 +181,11 @@ function CareerRankingInner({
           updateModel({ careerRankingMinGames: newItems[0].value });
         }}
       />
-      <ModelModeSelector type="radio" availableModes={Conf.features.ranking || []} autoSelectFirst />
+      <ModelModeSelector
+        type="radio"
+        availableModes={Conf.features.ranking || []}
+        autoSelect={Conf.features.statisticsSubPages.defaultMode}
+      />
       <CareerRankingPlain>{children}</CareerRankingPlain>
     </>
   );

@@ -9,7 +9,7 @@ import Box from "@mui/material/Box";
 export default function ModelModeSelector({
   type = "radio" as "radio" | "checkbox",
   availableModes = Conf.availableModes,
-  autoSelectFirst = false,
+  autoSelect = false as false | "first" | GameMode,
   oneOrAll = false,
   allowedCombinations: combinations = null as null | GameMode[][],
 }) {
@@ -86,8 +86,8 @@ export default function ModelModeSelector({
     }
 
     if (!selectedModes.length) {
-      if (autoSelectFirst) {
-        updateModel({ selectedModes: [availableModes[0]] });
+      if (autoSelect) {
+        updateModel({ selectedModes: [autoSelect === "first" ? availableModes[0] : autoSelect] });
       } else if (allowedCombinations) {
         updateModel({ selectedModes: allowedCombinations[0] });
       }
@@ -100,7 +100,7 @@ export default function ModelModeSelector({
       return;
     }
     updateModel({ selectedModes });
-  }, [autoSelectFirst, availableModes, model.selectedModes, allowedCombinations, type, updateModel]);
+  }, [autoSelect, availableModes, model.selectedModes, allowedCombinations, type, updateModel]);
   if (availableModes.length < 2) {
     return null;
   }

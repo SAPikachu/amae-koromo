@@ -138,7 +138,11 @@ export default function DataByRank() {
   }
   return (
     <>
-      <ModelModeSelector type="checkbox" availableModes={Conf.features.statisticsSubPages.dataByRank} autoSelectFirst />
+      <ModelModeSelector
+        type="checkbox"
+        availableModes={Conf.features.statisticsSubPages.dataByRank}
+        autoSelect={Conf.features.statisticsSubPages.defaultMode}
+      />
       <ToggleButtonGroup
         exclusive
         color="primary"
@@ -234,7 +238,8 @@ export default function DataByRank() {
           <Typography sx={{ mt: 2, textAlign: "right" }}>
             {t("统计对战数：")}
             {Math.floor(
-              modeData.map(([, levelData]) => levelData.basic.count).reduce((a, b) => a + b, 0) / Conf.rankColors.length
+              modeData.map(([, levelData]) => levelData.basic.count).reduce((a, b) => a + b, 0) /
+                Conf.rankColors.length,
             )}
           </Typography>
         </>
