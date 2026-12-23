@@ -15,6 +15,7 @@ export interface PlayerRecord {
   level: number;
   score: number;
   gradingScore?: number;
+  mr?: [number, number];
 }
 export interface GameRecord {
   _id?: string;

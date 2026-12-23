@@ -353,6 +353,7 @@ function BasicStats({ metadata, hasAdvancedParams }: { metadata: PlayerMetadata;
       />
       <StatItem label="平均顺位">{metadata.avg_rank.toFixed(3)}</StatItem>
       <StatItem label="被飞率">{formatPercent(metadata.negative_rate)}</StatItem>
+      {metadata.mr && <StatItem label="MR">{(metadata.mr / 1000).toFixed(3)}</StatItem>}
       {!hasAdvancedParams && <EstimatedStableLevel metadata={metadata} />}
     </>
   );
@@ -526,7 +527,7 @@ export default function PlayerDetails() {
       latestDataAdapter.getMetadata<PlayerMetadata>()?.cross_stats?.played_modes ||
       metadata?.cross_stats?.played_modes ||
       [],
-    [metadata, latestDataAdapter]
+    [metadata, latestDataAdapter],
   );
   useEffect(() => {
     if (model.type !== "player" || Conf.availableModes.length < 2) {

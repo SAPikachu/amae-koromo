@@ -18,6 +18,7 @@ type DotPayload = {
   rank: number;
   delta: number;
   cumulativeDelta: number;
+  pointSuffix?: string;
   game: GameRecord;
   playerId: number;
 };
@@ -66,7 +67,8 @@ const RankChartTooltip = ({ active, payload }: Partial<TooltipContentProps<numbe
         {GameRecord.formatFullStartTime(realPayload.game)}{" "}
         {realPayload.game.modeId ? modeLabel(realPayload.game.modeId) : ""} {getRankLabelByIndex(realPayload.rank)}{" "}
         {realPayload.delta > 0 ? "+" : ""}
-        {realPayload.delta}pt
+        {realPayload.delta}
+        {realPayload.pointSuffix || "pt"}
       </Typography>
       {realPayload.game.players.map((x) => (
         <Typography key={x.accountId.toString()} variant="body2">
@@ -120,16 +122,22 @@ const RecentRankChart = React.memo(function ({
       });
     }
     let delta = 0;
+    const allMr = result.every((x) => x.game.players.every((y) => y.mr));
     for (const point of result) {
       const game = point.game;
       if (!game.modeId) {
         continue;
       }
       const playerRecord = game.players.filter((x) => x.accountId.toString() === playerId.toString())[0];
-      point.delta =
-        typeof playerRecord.gradingScore === "number"
-          ? playerRecord.gradingScore
-          : calculateDeltaPoint(playerRecord.score, point.rank, game.modeId, new Level(playerRecord.level));
+      if (allMr && playerRecord.mr) {
+        point.delta = (playerRecord.mr[1] - playerRecord.mr[0]) / 1000;
+        point.pointSuffix = " MR";
+      } else {
+        point.delta =
+          typeof playerRecord.gradingScore === "number"
+            ? playerRecord.gradingScore
+            : calculateDeltaPoint(playerRecord.score, point.rank, game.modeId, new Level(playerRecord.level));
+      }
       delta += point.delta;
       point.cumulativeDelta = delta;
     }
