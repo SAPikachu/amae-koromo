@@ -66,7 +66,7 @@ test("global statistics keep complete mode combinations and their last-modified 
   const data = Object.defineProperty(
     { 0: {}, 16: {}, 99999: {}, "12.16": {}, "12.99999": {}, "16x": {} },
     "_lastModified",
-    { value: lastModified },
+    { value: lastModified }
   );
   get.mockResolvedValue(data);
   for (const load of [
@@ -121,7 +121,7 @@ test.each(["listing", "player"])(
     expect(await loader.getNextChunk()).toEqual([{ startTime: start + 100, modeId: 16 }]);
     expect(get.mock.calls[1][0]).toContain(`/${(start + 300) * 1000 - 1}/`);
     expect(get.mock.calls[2][0]).toContain(`/${(start + 200) * 1000 - 1}/`);
-  },
+  }
 );
 
 test("fixed-size player history counts supported records towards the limit", async () => {

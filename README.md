@@ -2,13 +2,17 @@
 
 Use Node 24 and npm 11. Run `npm ci` to install the locked dependencies, then `npm start` to start Vite with React Fast Refresh. The default port is 3000. Set `PORT` or `HOST` in `.env.local` to override it.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run check` | Type-check the app, Vite config and tests, then run Oxlint with warnings treated as errors |
-| `npm test` | Run the route, service worker and failed-import regression tests |
-| `npm run build` | Run checks and write production files to `build/` |
-| `npm run preview` | Serve the production build locally, including its service worker |
-| `npm run analyze` | Build and write an interactive bundle report to `stats.html` |
+`npm ci` also installs the Husky pre-commit hook. On each commit, lint-staged formats staged files with Prettier and stages the formatting changes. The hook then runs `npm run lint` and `npm test`. A failure stops the commit.
+
+| Command                | Purpose                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run format`       | Format the project with Prettier                                                           |
+| `npm run format:check` | Check formatting without writing files                                                     |
+| `npm run check`        | Type-check the app, Vite config and tests, then run Oxlint with warnings treated as errors |
+| `npm test`             | Run the route, service worker and failed-import regression tests                           |
+| `npm run build`        | Run checks and write production files to `build/`                                          |
+| `npm run preview`      | Serve the production build locally, including its service worker                           |
+| `npm run analyze`      | Build and write an interactive bundle report to `stats.html`                               |
 
 ## Build and deployment
 

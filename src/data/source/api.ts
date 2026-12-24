@@ -44,7 +44,7 @@ const _refreshCapToken: () => Promise<string> = (() => {
     }
     const capEndpoint = new URL(
       import.meta.env.REACT_APP_CAP_API_ENDPOINT || "https://example.com/cap",
-      selectedMirror || location.href,
+      selectedMirror || location.href
     ).toString();
     // solve() can return the token the API just rejected until the widget is reset.
     cap?.reset();
@@ -88,7 +88,7 @@ const refreshCapToken = (() => {
 async function fetchWithTimeout(
   url: string,
   opts: Parameters<typeof fetch>[1] = {},
-  timeout = 5000,
+  timeout = 5000
 ): Promise<Response> {
   const abortController = window.AbortController ? new AbortController() : { signal: undefined, abort: () => {} };
   const timeoutToken = setTimeout(function () {
@@ -105,7 +105,7 @@ async function fetchData(
   path: string,
   opts: Parameters<typeof fetch>[1] = {},
   retry = true,
-  refreshedCapToken = false,
+  refreshedCapToken = false
 ): Promise<Response> {
   try {
     opts = Object.assign({}, opts || {});
@@ -168,10 +168,10 @@ async function fetchData(
                     return resolve(completedResponse);
                   }
                   resolve(e); // Do not reject here, may cause unhandled promise rejection
-                }, PROBE_TIMEOUT),
-              ),
-          ),
-      ),
+                }, PROBE_TIMEOUT)
+              )
+          )
+      )
     ).then((result) => {
       if ("ok" in (result as Response | Error)) {
         return result;

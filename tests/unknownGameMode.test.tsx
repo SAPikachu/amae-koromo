@@ -107,7 +107,7 @@ function testModeResponses(modes: number[]) {
     const column = COLUMN_GAMEMODE();
     if (!column) throw new Error("Missing game mode column");
     const labels = records.map((rowData) =>
-      column.props.cellRenderer!({ rowData, cellData: rowData.modeId } as TableCellProps),
+      column.props.cellRenderer!({ rowData, cellData: rowData.modeId } as TableCellProps)
     );
     expect(labels).toEqual(["王座", "玉"]);
   });

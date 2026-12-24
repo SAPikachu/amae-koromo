@@ -527,7 +527,7 @@ export default function PlayerDetails() {
       latestDataAdapter.getMetadata<PlayerMetadata>()?.cross_stats?.played_modes ||
       metadata?.cross_stats?.played_modes ||
       [],
-    [metadata, latestDataAdapter],
+    [metadata, latestDataAdapter]
   );
   useEffect(() => {
     if (model.type !== "player" || Conf.availableModes.length < 2) {

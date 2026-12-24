@@ -79,7 +79,7 @@ export const GameRecord = Object.freeze({
     const playerId = typeof player === "object" ? player.accountId : player;
     const is4South = rec.modeId && [GameMode.王座, GameMode.玉, GameMode.金].includes(rec.modeId);
     return `${t(is4South ? "https://mjai.ekyu.moe/zh-cn.html?url=" : "https://riichi.miai.moe/?lang=zh-Hans&url=")}${encodeURIComponent(
-      GameRecord.getRecordLink(rec, playerId),
+      GameRecord.getRecordLink(rec, playerId)
     )}`;
   },
 });

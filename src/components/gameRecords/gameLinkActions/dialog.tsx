@@ -45,7 +45,7 @@ export const ActionsDialog = React.memo(
     const [savedGame, updateGame] = useReducer(
       (prev: GameRecord | undefined, cur: GameRecord | undefined) => cur || prev,
       game,
-      (game) => game,
+      (game) => game
     );
     useEffect(() => {
       updateGame(game);
@@ -80,7 +80,7 @@ export const ActionsDialog = React.memo(
         </List>
       </Dialog>
     );
-  },
+  }
 );
 
 export default ActionsDialog;

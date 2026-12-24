@@ -125,8 +125,7 @@ export class ListingDataLoader implements DataLoader<Metadata> {
     const page = await loadGamePage(
       this._cursor,
       this._date,
-      (cursor) =>
-        `games/${cursor}/${this._date.valueOf()}?limit=${CHUNK_SIZE}&descending=true&mode=${this._modeString}`,
+      (cursor) => `games/${cursor}/${this._date.valueOf()}?limit=${CHUNK_SIZE}&descending=true&mode=${this._modeString}`
     );
     this._cursor = page.cursor;
     return page.games;
@@ -183,11 +182,11 @@ export class PlayerDataLoader implements DataLoader<PlayerMetadata> {
     }
     const timeTag = Math.floor(new Date().getTime() / 1000 / 60 / 60);
     const stats: PlayerMetadata = normalizePlayerMetadata(
-      await apiGet<RawPlayerMetadata>(`player_stats/${this._initialParams}&tag=${timeTag}`),
+      await apiGet<RawPlayerMetadata>(`player_stats/${this._initialParams}&tag=${timeTag}`)
     );
     if (this._mode.length || !Conf.availableModes.length) {
       stats.extended_stats = apiGet<PlayerExtendedStats>(
-        `player_extended_stats/${this._initialParams}&tag=${timeTag}`,
+        `player_extended_stats/${this._initialParams}&tag=${timeTag}`
       ).then(processExtendedStats(stats));
       stats.extended_stats.catch((e) => {
         console.error("Failed to get extended stats:", e);
@@ -199,7 +198,7 @@ export class PlayerDataLoader implements DataLoader<PlayerMetadata> {
     let crossStats = stats;
     if (this._mode.length && !Conf.availableModes.every((x) => this._mode.includes(x))) {
       crossStats = normalizePlayerMetadata(
-        await apiGet<RawPlayerMetadata>(`player_stats/${this._getParams([])}&tag=${timeTag}`),
+        await apiGet<RawPlayerMetadata>(`player_stats/${this._getParams([])}&tag=${timeTag}`)
       );
     }
     stats.cross_stats = makeCrossStats(crossStats);
@@ -224,7 +223,7 @@ export class FilteredPlayerDataLoader implements DataLoader<PlayerMetadata> {
   constructor(
     private _playerId: string,
     private _loadRecord: () => Promise<RawGameRecord[]>,
-    private _mode: GameMode[],
+    private _mode: GameMode[]
   ) {
     if (!_mode.length) {
       throw new Error("No mode");
@@ -245,7 +244,7 @@ export class FilteredPlayerDataLoader implements DataLoader<PlayerMetadata> {
     const keys = records.map((x) => x.startTime);
     keys.sort((a, b) => b - a);
     const stats: PlayerMetadata = normalizePlayerMetadata(
-      await apiCacheablePost<RawPlayerMetadata>(`player_stats/${this._playerId}`, { keys, modes: this._mode }),
+      await apiCacheablePost<RawPlayerMetadata>(`player_stats/${this._playerId}`, { keys, modes: this._mode })
     );
     if (this._mode.length || !Conf.availableModes.length) {
       stats.extended_stats = apiCacheablePost<PlayerExtendedStats>(`player_extended_stats/${this._playerId}`, {
@@ -292,7 +291,7 @@ export class FixedNumberPlayerDataLoader extends PlayerDataLoader {
     if (this._withNativeCursor === undefined) {
       this._withNativeCursor = false;
       const nativeCursor = await apiGet<{ cursor: number }>(
-        `find_cursor/${this._playerId}?limit=${this._limit}&mode=${this._mode}&tag=X`,
+        `find_cursor/${this._playerId}?limit=${this._limit}&mode=${this._mode}&tag=X`
       ).catch((e) => {
         if (e.status === 404) {
           return null;
@@ -314,7 +313,7 @@ export class FixedNumberPlayerDataLoader extends PlayerDataLoader {
         cursor,
         this._startDate,
         (time) =>
-          `player_records/${this._playerId}/${time}/${this._startDate.valueOf()}?limit=${CHUNK_SIZE}&mode=${this._mode.join(".")}&descending=true`,
+          `player_records/${this._playerId}/${time}/${this._startDate.valueOf()}?limit=${CHUNK_SIZE}&mode=${this._mode.join(".")}&descending=true`
       );
       if (!page.games.length) break;
       chunk.push(...page.games);

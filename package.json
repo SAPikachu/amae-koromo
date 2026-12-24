@@ -51,23 +51,31 @@
     "@types/react-transition-group": "^4.4.12",
     "@vitejs/plugin-react": "^6.3.1",
     "es-module-lexer": "^3.0.6",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "magic-string": "^1.5.0",
     "oxlint": "^1.98.0",
-    "prettier": "^3.10.3",
+    "prettier": "3.10.3",
     "rollup-plugin-visualizer": "^7.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "scripts": {
+    "prepare": "husky",
     "start": "vite",
     "dev": "vite",
     "build": "npm run check && vite build",
     "preview": "vite preview",
     "analyze": "RUN_ANALYZER=1 npm run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "check": "tsc --noEmit && npm run lint",
     "lint": "oxlint --deny-warnings src vite.config.ts tests",
     "test": "vitest run"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   },
   "browserslist": [
     ">0.2%",

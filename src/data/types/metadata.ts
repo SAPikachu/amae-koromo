@@ -223,7 +223,7 @@ export function calculateDeltaPoint(
   mode: GameMode,
   level: Level,
   includePenalty = true,
-  trimNumber = true,
+  trimNumber = true
 ): number {
   if (level.isKonten()) {
     const delta = KONTEN_DELTA[mode];
@@ -252,7 +252,7 @@ export const PlayerMetadata = Object.freeze({
     mode: GameMode,
     level?: Level,
     includePenalty = true,
-    trimNumber = true,
+    trimNumber = true
   ): RankRates {
     const rankDeltaPoints = metadata.rank_avg_score.map((score, rank) =>
       calculateDeltaPoint(
@@ -261,8 +261,8 @@ export const PlayerMetadata = Object.freeze({
         mode,
         level || LevelWithDelta.getAdjustedLevel(metadata.level),
         includePenalty,
-        trimNumber,
-      ),
+        trimNumber
+      )
     ) as typeof metadata.rank_avg_score;
     return rankDeltaPoints;
   },
@@ -359,7 +359,7 @@ export const PlayerMetadata = Object.freeze({
         metadata,
         mode,
         level.withLevelId(KONTEN_FALLBACK_LEVEL_ID),
-        false,
+        false
       );
     } else if (result > 7 && KONTEN_DELTA[mode]) {
       return this.estimateStableLevel(metadata, mode);

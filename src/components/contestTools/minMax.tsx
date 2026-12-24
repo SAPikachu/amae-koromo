@@ -27,7 +27,7 @@ export default function MinMax() {
     let cur = dateStart.startOf("day");
     const end = dateEnd.endOf("day");
     const players = {} as {
-      [key: string]: typeof playerList[0];
+      [key: string]: (typeof playerList)[0];
     };
     while (cur.isBefore(end)) {
       const loader = new ListingDataLoader(cur, null);

@@ -242,7 +242,11 @@ export const DataProvider = Object.freeze({
       )
     );
   },
-  createFilteredPlayer(playerId: string, loadRecord: () => Promise<GameRecord[]>, mode: GameMode[]): PlayerDataProvider {
+  createFilteredPlayer(
+    playerId: string,
+    loadRecord: () => Promise<GameRecord[]>,
+    mode: GameMode[]
+  ): PlayerDataProvider {
     return new DataProviderImpl(new FilteredPlayerDataLoader(playerId, loadRecord, mode));
   },
 });
