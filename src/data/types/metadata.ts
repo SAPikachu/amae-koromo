@@ -209,7 +209,7 @@ export interface PlayerMetadata extends PlayerMetadataLite, PlayerMetadataLite2 
   mr?: number;
   rank_avg_score: RankRates;
   max_level: LevelWithDelta;
-  played_modes?: (string | GameMode)[];
+  played_modes?: GameMode[];
   cross_stats?: PlayerMetadataLite & {
     max_level: LevelWithDelta;
     played_modes: GameMode[];

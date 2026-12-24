@@ -1,12 +1,47 @@
 import dayjs from "dayjs";
 
-import { GameRecord, GameRecordWithEvent } from "../../types/record";
+import type { GameRecord, GameRecordWithEvent } from "../../types/record";
 import { Metadata, PlayerMetadata, PlayerExtendedStats, MODE_BASE_POINT } from "../../types/metadata";
 import { apiCacheablePost, apiGet } from "../api";
-import { GameMode } from "../../types";
+import { GameMode, isGameMode, parseModeId } from "../../types/gameMode";
+import { makeCrossStats, normalizePlayerMetadata, RawPlayerMetadata } from "../playerMetadata";
 import Conf from "../../../utils/conf";
 
 const CHUNK_SIZE = 100;
+
+type RawGameRecord = Omit<GameRecord, "modeId"> & { modeId?: unknown };
+type RawHighlight = RawGameRecord & Pick<GameRecordWithEvent, "event">;
+
+function hasKnownMode(record: RawGameRecord): record is GameRecord {
+  return record.modeId == null || record.modeId === 0 || isGameMode(record.modeId);
+}
+
+function filterGames(records: RawGameRecord[]): GameRecord[] {
+  const games: GameRecord[] = [];
+  for (const record of records) {
+    if (hasKnownMode(record)) {
+      games.push(record);
+    } else if (typeof record.modeId === "string") {
+      const modeId = parseModeId(record.modeId);
+      if (modeId !== undefined) games.push({ ...record, modeId });
+    }
+  }
+  return games;
+}
+
+// An empty chunk signals end of data to the provider. Advance past unsupported
+// pages using the last raw timestamp, even when no rows survive filtering.
+async function loadGamePage(cursor: dayjs.Dayjs, start: dayjs.Dayjs, path: (cursor: number) => string) {
+  while (cursor.isAfter(start)) {
+    const raw = await apiGet<RawGameRecord[]>(path(cursor.valueOf()));
+    if (!raw.length) break;
+    const next = dayjs(raw[raw.length - 1].startTime * 1000 - 1);
+    cursor = next.isBefore(cursor) ? next : start;
+    const games = filterGames(raw);
+    if (games.length) return { cursor, games };
+  }
+  return { cursor: start, games: [] };
+}
 
 export interface DataLoader<T extends Metadata, TRecord = GameRecord> {
   getMetadata(): Promise<T>;
@@ -31,18 +66,18 @@ export class RecentHighlightDataLoader implements DataLoader<Metadata> {
   _index: number;
   constructor(mode: GameMode | undefined, numItems = 100) {
     this._index = 0;
-    this._data = apiGet<GameRecordWithEvent[]>(`recent_highlight_games?limit=${numItems}&mode=${mode || ""}`)
+    this._data = apiGet<RawHighlight[]>(`recent_highlight_games?limit=${numItems}&mode=${mode || ""}`)
       .then((data) => {
         if (data.every((x) => x.uuid)) {
           return data;
         }
-        return apiGet<GameRecordWithEvent[]>(`games_by_id/${data.map((x) => x._id).join(",")}`).then((records) => {
-          const recordMap = {} as { [key: string]: GameRecordWithEvent };
+        return apiGet<RawGameRecord[]>(`games_by_id/${data.map((x) => x._id).join(",")}`).then((records) => {
+          const recordMap: Record<string, RawGameRecord> = {};
           records.forEach((x) => (recordMap[x._id || ""] = x));
           return data.map((x) => ({ ...x, ...recordMap[x._id || ""] }));
         });
       })
-      .then((data) => data.sort((a, b) => b.startTime - a.startTime))
+      .then((data) => filterGames(data).sort((a, b) => b.startTime - a.startTime))
       .catch((e) => {
         if (e.status === 404) {
           return [];
@@ -86,20 +121,15 @@ export class ListingDataLoader implements DataLoader<Metadata> {
     return { count: +Infinity };
   }
   async getNextChunk(): Promise<GameRecord[]> {
-    if (this._cursor.isBefore(this._date) || this._cursor.isSame(this._date) || this.shouldReturnEmptyResult()) {
-      return [];
-    }
-    const chunk = await apiGet<GameRecord[]>(
-      `games/${this._cursor.valueOf()}/${this._date.valueOf()}?limit=${CHUNK_SIZE}&descending=true&mode=${
-        this._modeString
-      }`,
+    if (this.shouldReturnEmptyResult()) return [];
+    const page = await loadGamePage(
+      this._cursor,
+      this._date,
+      (cursor) =>
+        `games/${cursor}/${this._date.valueOf()}?limit=${CHUNK_SIZE}&descending=true&mode=${this._modeString}`,
     );
-    if (chunk.length) {
-      this._cursor = dayjs(chunk[chunk.length - 1].startTime * 1000 - 1);
-    } else {
-      this._cursor = this._date;
-    }
-    return chunk;
+    this._cursor = page.cursor;
+    return page.games;
   }
 }
 
@@ -125,7 +155,7 @@ export class PlayerDataLoader implements DataLoader<PlayerMetadata> {
   _mode: GameMode[];
   _initialParams: string;
   _tag: string;
-  constructor(playerId: string, startDate?: dayjs.Dayjs, endDate?: dayjs.Dayjs, mode = [] as GameMode[]) {
+  constructor(playerId: string, startDate?: dayjs.Dayjs, endDate?: dayjs.Dayjs, mode: GameMode[] = []) {
     this._playerId = playerId;
     this._startDate = startDate || dayjs("2010-01-01T00:00:00.000Z");
     this._endDate = endDate || dayjs().endOf("minute");
@@ -152,7 +182,9 @@ export class PlayerDataLoader implements DataLoader<PlayerMetadata> {
       return Promise.reject(new Error("Invalid date range"));
     }
     const timeTag = Math.floor(new Date().getTime() / 1000 / 60 / 60);
-    const stats = await apiGet<PlayerMetadata>(`player_stats/${this._initialParams}&tag=${timeTag}`);
+    const stats: PlayerMetadata = normalizePlayerMetadata(
+      await apiGet<RawPlayerMetadata>(`player_stats/${this._initialParams}&tag=${timeTag}`),
+    );
     if (this._mode.length || !Conf.availableModes.length) {
       stats.extended_stats = apiGet<PlayerExtendedStats>(
         `player_extended_stats/${this._initialParams}&tag=${timeTag}`,
@@ -166,47 +198,34 @@ export class PlayerDataLoader implements DataLoader<PlayerMetadata> {
     }
     let crossStats = stats;
     if (this._mode.length && !Conf.availableModes.every((x) => this._mode.includes(x))) {
-      crossStats = await apiGet<PlayerMetadata>(`player_stats/${this._getParams([])}&tag=${timeTag}`);
+      crossStats = normalizePlayerMetadata(
+        await apiGet<RawPlayerMetadata>(`player_stats/${this._getParams([])}&tag=${timeTag}`),
+      );
     }
-    stats.cross_stats = {
-      id: crossStats.id,
-      level: crossStats.level,
-      max_level: crossStats.max_level,
-      played_modes:
-        crossStats.played_modes
-          ?.map((x) => (typeof x === "string" ? (parseInt(x, 10) as GameMode) : x))
-          ?.sort((a, b) => Conf.availableModes.indexOf(a) - Conf.availableModes.indexOf(b)) || [],
-      nickname: crossStats.nickname,
-      count: crossStats.count,
-    };
+    stats.cross_stats = makeCrossStats(crossStats);
     this._tag = stats.count.toString();
     return stats;
   }
   async getNextChunk(): Promise<GameRecord[]> {
-    if (this._cursor.isBefore(this._startDate) || this._cursor.isSame(this._startDate)) {
-      return [];
-    }
-    if (!this._mode.length && Conf.availableModes.length) {
-      return [];
-    }
-    const chunk = await apiGet<GameRecord[]>(
-      `player_records/${this._playerId}/${this._cursor.valueOf()}/${this._startDate.valueOf()}?limit=${
-        CHUNK_SIZE + ((parseInt(this._tag, 10) || 0) % CHUNK_SIZE)
-      }&mode=${this._mode.join(".")}&descending=true&tag=${this._tag}`,
-    );
-    if (chunk.length) {
-      this._cursor = dayjs(chunk[chunk.length - 1].startTime * 1000 - 1);
-    } else {
-      this._cursor = this._startDate;
-    }
+    if (!this._mode.length && Conf.availableModes.length) return [];
+    const page = await loadGamePage(this._cursor, this._startDate, (cursor) => {
+      const tag = cursor === this._cursor.valueOf() ? this._tag : "";
+      const limit = CHUNK_SIZE + ((parseInt(tag, 10) || 0) % CHUNK_SIZE);
+      return `player_records/${this._playerId}/${cursor}/${this._startDate.valueOf()}?limit=${limit}&mode=${this._mode.join(".")}&descending=true&tag=${tag}`;
+    });
+    this._cursor = page.cursor;
     this._tag = "";
-    return chunk;
+    return page.games;
   }
 }
 export class FilteredPlayerDataLoader implements DataLoader<PlayerMetadata> {
-  private _recordPromise: Promise<GameRecord[]> | GameRecord[] | null = null;
+  private _recordPromise?: Promise<GameRecord[]>;
   private _chunkReturned = false;
-  constructor(private _playerId: string, private _loadRecord: () => Promise<GameRecord[]>, private _mode: GameMode[]) {
+  constructor(
+    private _playerId: string,
+    private _loadRecord: () => Promise<RawGameRecord[]>,
+    private _mode: GameMode[],
+  ) {
     if (!_mode.length) {
       throw new Error("No mode");
     }
@@ -215,14 +234,8 @@ export class FilteredPlayerDataLoader implements DataLoader<PlayerMetadata> {
   getEstimatedChunkSize() {
     return CHUNK_SIZE;
   }
-  private async getRecords(): Promise<GameRecord[]> {
-    if (!this._recordPromise) {
-      this._recordPromise = this._loadRecord().then((records) => {
-        this._recordPromise = records;
-        return records;
-      });
-    }
-    return this._recordPromise;
+  private getRecords(): Promise<GameRecord[]> {
+    return (this._recordPromise ??= this._loadRecord().then(filterGames));
   }
   async getMetadata(): Promise<PlayerMetadata> {
     const records = await this.getRecords();
@@ -231,7 +244,9 @@ export class FilteredPlayerDataLoader implements DataLoader<PlayerMetadata> {
     }
     const keys = records.map((x) => x.startTime);
     keys.sort((a, b) => b - a);
-    const stats = await apiCacheablePost<PlayerMetadata>(`player_stats/${this._playerId}`, { keys, modes: this._mode });
+    const stats: PlayerMetadata = normalizePlayerMetadata(
+      await apiCacheablePost<RawPlayerMetadata>(`player_stats/${this._playerId}`, { keys, modes: this._mode }),
+    );
     if (this._mode.length || !Conf.availableModes.length) {
       stats.extended_stats = apiCacheablePost<PlayerExtendedStats>(`player_extended_stats/${this._playerId}`, {
         keys,
@@ -241,18 +256,7 @@ export class FilteredPlayerDataLoader implements DataLoader<PlayerMetadata> {
         console.error("Failed to get extended stats:", e);
       });
     }
-    const crossStats = stats;
-    stats.cross_stats = {
-      id: crossStats.id,
-      level: crossStats.level,
-      max_level: crossStats.max_level,
-      played_modes:
-        crossStats.played_modes
-          ?.map((x) => (typeof x === "string" ? (parseInt(x, 10) as GameMode) : x))
-          ?.sort((a, b) => Conf.availableModes.indexOf(a) - Conf.availableModes.indexOf(b)) || [],
-      nickname: crossStats.nickname,
-      count: crossStats.count,
-    };
+    stats.cross_stats = makeCrossStats(stats);
     return stats;
   }
   async getNextChunk(): Promise<GameRecord[]> {
@@ -304,18 +308,17 @@ export class FixedNumberPlayerDataLoader extends PlayerDataLoader {
       }
     }
     let chunk: GameRecord[] = [];
-    let cursor = this._endDate.valueOf();
+    let cursor = this._endDate;
     while (chunk.length < this._limit) {
-      const nextChunk = await apiGet<GameRecord[]>(
-        `player_records/${
-          this._playerId
-        }/${cursor}/${this._startDate.valueOf()}?limit=${CHUNK_SIZE}&mode=${this._mode.join(".")}&descending=true`,
+      const page = await loadGamePage(
+        cursor,
+        this._startDate,
+        (time) =>
+          `player_records/${this._playerId}/${time}/${this._startDate.valueOf()}?limit=${CHUNK_SIZE}&mode=${this._mode.join(".")}&descending=true`,
       );
-      if (!nextChunk.length) {
-        break;
-      }
-      chunk.push(...nextChunk);
-      cursor = nextChunk[nextChunk.length - 1].startTime * 1000 - 1;
+      if (!page.games.length) break;
+      chunk.push(...page.games);
+      cursor = page.cursor;
     }
     if (!chunk.length) {
       throw new Error("No data");

@@ -77,7 +77,7 @@ const cellFormatRank = ({ rowData, columnData }: TableCellProps) =>
         .replace(/[0-9]/g, (s) => String.fromCodePoint(s.charCodeAt(0) + 0xfee0))}
     </Box>
   );
-const cellFormatGameMode = ({ cellData }: TableCellProps) => (cellData ? modeLabel(parseInt(cellData)) : "");
+const cellFormatGameMode = ({ cellData }: { cellData: GameRecord["modeId"] }) => (cellData ? modeLabel(cellData) : "");
 
 type TableColumnDefKey = {
   key?: string;

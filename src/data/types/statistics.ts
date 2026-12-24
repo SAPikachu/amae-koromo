@@ -1,11 +1,7 @@
-import { AccountZone, GameMode } from ".";
+import { AccountZone, ModeMap } from ".";
 import { WithLastModified } from "../source/api";
 import { PlayerMetadataLite2, PlayerExtendedStats, RankRates } from "./metadata";
-export type RankRateBySeat = {
-  [modeId: string]: {
-    [rankId: number]: RankRates;
-  } & { numGames: number; length: number };
-};
+export type RankRateBySeat = ModeMap<RankRates[] & { numGames: number }>;
 export type GlobalStatistics = WithLastModified & {
   [modeId: string]: {
     [levelId: string]: {
@@ -28,20 +24,16 @@ export type HistogramGroup = {
   histogramClamped?: HistogramData;
 };
 
-export type GlobalHistogram = {
-  [modeId in GameMode]: {
-    [levelId: string]: {
-      [name in keyof PlayerExtendedStats]: HistogramGroup;
-    };
+export type GlobalHistogram = ModeMap<{
+  [levelId: string]: {
+    [name in keyof PlayerExtendedStats]: HistogramGroup;
   };
-};
+}>;
 export type FanStatEntry = {
   label: string;
   count: number;
 };
-export type FanStats = {
-  [modeId: string]: {
-    count: number;
-    entries: FanStatEntry[];
-  };
-};
+export type FanStats = ModeMap<{
+  count: number;
+  entries: FanStatEntry[];
+}>;

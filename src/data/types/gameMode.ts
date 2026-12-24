@@ -20,7 +20,24 @@ export enum GameMode {
   三王东 = 25,
   三天东 = 503,
 }
-export function modeLabelNonTranslated(mode: GameMode) {
+
+// Zero denotes an aggregate, never a selectable game mode.
+export type ModeMap<T> = Partial<Record<GameMode | 0, T>>;
+
+export function modeEntries<T>(data: ModeMap<T>): [GameMode | 0, T][] {
+  return Object.entries(data).map(([key, value]) => [Number(key), value]);
+}
+
+export function isGameMode(value: unknown): value is GameMode {
+  return typeof value === "number" && typeof GameMode[value] === "string";
+}
+
+export function parseModeId(value: unknown): GameMode | 0 | undefined {
+  const id = typeof value === "string" && /^(0|[1-9]\d*)$/.test(value) ? Number(value) : value;
+  return id === 0 || isGameMode(id) ? id : undefined;
+}
+
+export function modeLabelNonTranslated(mode: GameMode | 0) {
   if (!mode) {
     return "全部";
   }
@@ -32,7 +49,6 @@ export function modeLabel(mode: GameMode) {
 export function parseCombinedMode(modeString?: string): GameMode[] {
   return (modeString || "")
     .split(".")
-    .map((x) => parseInt(x.trim(), 10) as GameMode)
-    .map((x) => (GameMode[x] ? x : (0 as GameMode)))
-    .filter((x) => x);
+    .map((x) => parseModeId(x.trim()))
+    .filter(isGameMode);
 }

@@ -3,7 +3,7 @@ import { useAsyncFactory } from "../../utils/async";
 import { getDeltaRanking } from "../../data/source/misc";
 import Loading from "../misc/loading";
 import { generatePlayerPathById } from "../gameRecords/routeUtils";
-import { GameMode, LevelWithDelta } from "../../data/types";
+import { LevelWithDelta, modeEntries } from "../../data/types";
 import { useModel, ModelModeSelector, ModelModeProvider } from "../modeModel";
 import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
@@ -55,13 +55,10 @@ function DeltaRankingInner() {
   const [model] = useModel();
   const modes = model.selectedModes;
   const modeKey = modes.length !== 1 ? 0 : modes[0];
-  const availableModes = (
-    data
-      ? Object.keys(data)
-          .filter((x) => x !== "0")
-          .map((x) => parseInt(x, 10) as GameMode)
-      : []
-  ).sort((a, b) => Conf.availableModes.indexOf(a) - Conf.availableModes.indexOf(b));
+  const availableModes = modeEntries(data ?? {})
+    .map(([mode]) => mode)
+    .filter((mode) => mode !== 0)
+    .sort((a, b) => Conf.availableModes.indexOf(a) - Conf.availableModes.indexOf(b));
   return (
     <>
       <CheckboxGroup
@@ -84,15 +81,15 @@ function DeltaRankingInner() {
         <GridContainer>
           <Grid size={{ xs: 12, md: 4 }}>
             <Title variant="h5">{t("苦主榜")}</Title>
-            <RankingTable rows={data[modeKey].bottom} />
+            <RankingTable rows={data[modeKey]?.bottom} />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
             <Title variant="h5">{t("汪汪榜")}</Title>
-            <RankingTable rows={data[modeKey].top} />
+            <RankingTable rows={data[modeKey]?.top} />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
             <Title variant="h5">{t("劳模榜")}</Title>
-            <RankingTable rows={data[modeKey].num_games} />
+            <RankingTable rows={data[modeKey]?.num_games} />
           </Grid>
         </GridContainer>
       ) : (

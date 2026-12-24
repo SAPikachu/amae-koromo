@@ -240,7 +240,7 @@ async function handleResponse<T>(cacheKey: string, resp: Response): Promise<T & 
   return data as T & WithLastModified;
 }
 
-export async function apiGet<T>(path: string): Promise<T & { _lastModified?: dayjs.ConfigType }> {
+export async function apiGet<T>(path: string): Promise<T & WithLastModified> {
   if (path in apiCache) {
     return apiCache[path] as T & WithLastModified;
   }

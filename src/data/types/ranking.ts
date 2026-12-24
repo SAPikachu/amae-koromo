@@ -1,3 +1,4 @@
+import type { ModeMap } from "./gameMode";
 import { LevelWithDelta } from "./level";
 import { PlayerMetadata } from "./metadata";
 
@@ -13,13 +14,11 @@ export type DeltaRankingItem = {
   level: LevelWithDelta;
   delta: number;
 };
-export type DeltaRankingResponse = {
-  [modeId: string]: {
-    top: DeltaRankingItem[];
-    bottom: DeltaRankingItem[];
-    num_games: DeltaRankingItem[];
-  };
-};
+export type DeltaRankingResponse = ModeMap<{
+  top: DeltaRankingItem[];
+  bottom: DeltaRankingItem[];
+  num_games: DeltaRankingItem[];
+}>;
 export interface CareerRankingItem extends PlayerMetadata {
   rank_key: number;
   ranking_level: LevelWithDelta;

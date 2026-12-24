@@ -4,7 +4,7 @@ import { formatPercent } from "../../utils/index";
 import { useAsyncFactory } from "../../utils/async";
 import { getFanStats } from "../../data/source/misc";
 import Loading from "../misc/loading";
-import { FanStatEntry, FanStats, GameMode, modeLabelNonTranslated } from "../../data/types";
+import { FanStatEntry, FanStats, GameMode, modeEntries, modeLabelNonTranslated } from "../../data/types";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Conf from "../../utils/conf";
@@ -23,6 +23,8 @@ const SORTERS: (undefined | ((a: FanStatEntry, b: FanStatEntry) => number))[] = 
   (a, b) => b.count - a.count,
 ];
 
+const modeOrder = (mode: GameMode | 0) => (mode === 0 ? -1 : Conf.availableModes.indexOf(mode));
+
 export default function FanStatsView() {
   const { t } = useTranslation();
   const data = useAsyncFactory(getFanStats, [], "getFanStats");
@@ -35,10 +37,10 @@ export default function FanStatsView() {
       return data;
     }
     const ret = { ...data };
-    for (const key of Object.keys(ret)) {
+    for (const [key, value] of modeEntries(data)) {
       ret[key] = {
-        ...ret[key],
-        entries: [...ret[key].entries].sort(SORTERS[sorterIndex]),
+        ...value,
+        entries: [...value.entries].sort(SORTERS[sorterIndex]),
       };
     }
     return ret;
@@ -49,9 +51,8 @@ export default function FanStatsView() {
   return (
     <>
       <Grid sx={{ mt: 5 }} container spacing={2} rowSpacing={3}>
-        {Object.entries(sortedData)
-          .map(([modeId, value]) => [parseInt(modeId, 10) as GameMode, value] as [GameMode, typeof value])
-          .sort(([id1], [id2]) => Conf.availableModes.indexOf(id1) - Conf.availableModes.indexOf(id2))
+        {modeEntries(sortedData)
+          .sort(([id1], [id2]) => modeOrder(id1) - modeOrder(id2))
           .map(([mode, value]) => (
             <Grid size={{ lg: 4, md: 6, xs: 12 }} key={mode}>
               <Typography sx={{ textAlign: "center" }} variant="h5">

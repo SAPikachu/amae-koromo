@@ -20,7 +20,8 @@ export interface PlayerRecord {
 export interface GameRecord {
   _id?: string;
   _masked?: boolean;
-  modeId: GameMode;
+  // Contest records can have no ranked mode.
+  modeId?: GameMode | 0 | null;
   uuid: string;
   startTime: number;
   endTime: number;
@@ -76,7 +77,7 @@ export const GameRecord = Object.freeze({
   },
   getAiReviewLink(rec: GameRecord, player: PlayerRecord | number | string, t: typeof i18n.t) {
     const playerId = typeof player === "object" ? player.accountId : player;
-    const is4South = [GameMode.王座, GameMode.玉, GameMode.金].includes(rec.modeId);
+    const is4South = rec.modeId && [GameMode.王座, GameMode.玉, GameMode.金].includes(rec.modeId);
     return `${t(is4South ? "https://mjai.ekyu.moe/zh-cn.html?url=" : "https://riichi.miai.moe/?lang=zh-Hans&url=")}${encodeURIComponent(
       GameRecord.getRecordLink(rec, playerId),
     )}`;
